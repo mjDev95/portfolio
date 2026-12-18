@@ -28,6 +28,7 @@ import {
     FileText,
     Users,
     Images,
+    CalendarDays,
     Palette,
     Search,
     Menu,
@@ -318,6 +319,8 @@ export default function AuthenticatedLayout({ header, children, showBreadcrumbs 
                 return url.startsWith('/admin/media');
             case 'users':
                 return url.startsWith('/admin/users');
+            case 'calendar':
+                return url.startsWith('/admin/calendar');
             case 'brand':
             case 'brand-palette':
             case 'brand-typography':
@@ -411,6 +414,12 @@ export default function AuthenticatedLayout({ header, children, showBreadcrumbs 
                           href: route('admin.content-types.index'),
                           label: 'Tipos de Contenido',
                           icon: <Boxes className="h-4 w-4" />,
+                      },
+                      {
+                          key: 'calendar',
+                          href: route('admin.calendar.index'),
+                          label: 'Calendario',
+                          icon: <CalendarDays className="h-4 w-4" />,
                       },
                   ]
                 : []),
@@ -568,7 +577,7 @@ export default function AuthenticatedLayout({ header, children, showBreadcrumbs 
                     damping: 28,
                     mass: 0.9,
                 }}
-                className="hidden lg:block shrink-0 h-screen pointer-events-none"
+                className="hidden lg:block shrink-0 h-screen pointer-events-none print:!hidden"
             />
 
             {/* Sidebar Flotante/Fijo con Animación Prémium de Framer Motion (Anclado en Top/Left, crece SOLO hacia derecha y abajo) */}
@@ -603,7 +612,7 @@ export default function AuthenticatedLayout({ header, children, showBreadcrumbs 
                     damping: 28,
                     mass: 0.9,
                 }}
-                className={`flex fixed z-50 bg-white dark:bg-[#161b24] overflow-hidden flex-col ${
+                className={`flex fixed z-50 bg-white dark:bg-[#161b24] overflow-hidden flex-col print:hidden ${
                     isSidebarCollapsed
                         ? 'border-none'
                         : 'border border-slate-100/90 dark:border-slate-800/80'
@@ -691,9 +700,9 @@ export default function AuthenticatedLayout({ header, children, showBreadcrumbs 
             </motion.aside>
 
             {/* Columna Derecha: Área de Contenido a Pantalla Completa descansando sobre el Fondo Gris Maestro */}
-            <div className="flex-1 min-w-0 min-h-screen p-4 sm:p-6 lg:p-8 xl:p-10 flex flex-col gap-6 overflow-y-auto">
+            <div className="flex-1 min-w-0 min-h-screen p-4 sm:p-6 lg:p-8 xl:p-10 flex flex-col gap-6 overflow-y-auto print:p-0 print:gap-0 print:min-h-0 print:overflow-visible">
                 {/* ── Top Bar: Breadcrumb Contextual + Herramientas Globales + Notificaciones + Perfil ── */}
-                <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
                     {/* Contenedor Izquierdo: Clon Fantasma + Breadcrumb Contextual */}
                     <div className="flex items-center gap-3">
                         {/* Clon fantasma animado: reserva exactamente el espacio del botón flotante en móvil/tablet y en desktop colapsado */}

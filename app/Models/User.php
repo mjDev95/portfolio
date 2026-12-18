@@ -15,7 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Schema;
 
-#[Fillable(['name', 'email', 'avatar', 'headline', 'bio', 'password', 'role', 'role_id', 'has_telemetry', 'is_active'])]
+#[Fillable(['name', 'email', 'slug', 'custom_domain', 'avatar', 'headline', 'bio', 'password', 'role', 'role_id', 'has_telemetry', 'is_active'])]
 #[Hidden(['password', 'remember_token', 'two_factor_recovery_codes', 'two_factor_secret'])]
 class User extends Authenticatable
 {
@@ -146,6 +146,56 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return (bool) ($this->is_active ?? true);
+    }
+
+    /**
+     * Resolve tenant by incoming host / domain name or slug.
+     */
+    public static function findByHost(string $host): ?User
+    {
+        $normalized = strtolower(trim(preg_replace('/^www\./i', '', $host)));
+        if (empty($normalized)) {
+            return null;
+        }
+
+        // 1. Coincidencia exacta con custom_domain
+        $user = static::where('custom_domain', $normalized)->first();
+        if ($user) {
+            return $user;
+        }
+
+        // 2. Coincidencia exacta con slug
+        $user = static::where('slug', $normalized)->first();
+        if ($user) {
+            return $user;
+        }
+
+        // 3. Coincidencia por prefijo de subdominio (ej: cliente.portfolio.test -> cliente)
+        $subdomain = explode('.', $normalized)[0] ?? '';
+        if ($subdomain && ! in_array($subdomain, ['www', 'localhost', 'portfolio', '127'], true)) {
+            $user = static::where('slug', $subdomain)->first();
+            if ($user) {
+                return $user;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Return user IDs that belong to this tenant's scope.
+     *
+     * @return array<int>
+     */
+    public function getTenantUserIds(): array
+    {
+        // Para el cliente primario (Mario Galicia), incluye también el ID del admin (1)
+        // garantizando compatibilidad total con publicaciones preexistentes.
+        if ($this->isAdmin() || $this->email === 'mjgaliciab@gmail.com' || $this->slug === 'mario-galicia' || $this->id === 2) {
+            return array_values(array_unique([$this->id, 1, 2]));
+        }
+
+        return [$this->id];
     }
 
     /**

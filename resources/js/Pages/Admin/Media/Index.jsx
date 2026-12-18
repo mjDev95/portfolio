@@ -25,6 +25,7 @@ import {
     AlertCircle,
     HardDrive,
     Sparkles,
+    Download,
 } from 'lucide-react';
 import LiquidDynamicIslandBar from '@/Components/LiquidDynamicIslandBar';
 import LiquidDropzone from '@/Components/LiquidDropzone';
@@ -858,16 +859,27 @@ export default function Index({ media = {}, filters = {}, stats = {} }) {
                                                 decoding="async"
                                                 className="max-h-full max-w-full object-contain rounded-2xl shadow-sm"
                                             />
-                                            <a
-                                                href={selectedItem.url}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white opacity-0 group-hover:opacity-100 transition hover:bg-black/80 backdrop-blur"
-                                                title="Ver en pestaña completa"
-                                            >
-                                                <ExternalLink className="h-3.5 w-3.5" />
-                                                <span>Abrir original</span>
-                                            </a>
+                                            <div className="absolute top-3 right-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition">
+                                                <a
+                                                    href={route('admin.media.download', selectedItem.id)}
+                                                    download
+                                                    className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white hover:bg-black/80 backdrop-blur transition"
+                                                    title="Descargar imagen en formato WebP"
+                                                >
+                                                    <Download className="h-3.5 w-3.5 text-brand-primary" />
+                                                    <span>Descargar WebP</span>
+                                                </a>
+                                                <a
+                                                    href={selectedItem.url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white hover:bg-black/80 backdrop-blur transition"
+                                                    title="Ver en pestaña completa"
+                                                >
+                                                    <ExternalLink className="h-3.5 w-3.5" />
+                                                    <span>Abrir original</span>
+                                                </a>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -1004,6 +1016,16 @@ export default function Index({ media = {}, filters = {}, stats = {} }) {
 
                                         {/* Acciones del Modal */}
                                         <div className="space-y-2 pt-3">
+                                            <a
+                                                href={route('admin.media.download', selectedItem.id)}
+                                                download
+                                                className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand-primary/10 text-brand-primary hover:bg-brand-primary/20 dark:bg-brand-primary/20 dark:hover:bg-brand-primary/30 border border-brand-primary/20 px-3 py-2.5 text-xs font-semibold transition"
+                                                title="Descargar archivo en formato WebP optimizado"
+                                            >
+                                                <Download className="h-4 w-4" />
+                                                <span>Descargar en WebP</span>
+                                            </a>
+
                                             <button
                                                 type="button"
                                                 onClick={handleCopyUrl}

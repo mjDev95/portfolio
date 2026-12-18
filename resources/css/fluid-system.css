@@ -460,6 +460,7 @@ html.is-restoring-scroll body {
 .mx-4 { margin-inline: var(--fluid-s-md) !important; }
 .mx-5 { margin-inline: var(--fluid-s-lg) !important; }
 
+.my-auto { margin-block: auto !important; }
 .my-1 { margin-block: var(--fluid-s-2xs) !important; }
 .my-2 { margin-block: var(--fluid-s-xs) !important; }
 .my-3 { margin-block: var(--fluid-s-sm) !important; }
@@ -561,7 +562,7 @@ p {
 
 .font-heading { font-family: var(--font-heading) !important; }
 .font-sans    { font-family: var(--font-sans) !important; }
-.font-mono    { font-family: var(--font-mono) !important; }
+.font-mono    { font-family: var(--font-sans) !important; }
 
 .h1, h1 { font-family: var(--font-heading); font-size: var(--fluid-h1) !important; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: break-word; }
 .h2, h2 { font-family: var(--font-heading); font-size: var(--fluid-h2) !important; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: break-word; }
@@ -992,7 +993,7 @@ article {
     box-sizing: border-box;
     padding: var(--fluid-s-md);
     background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    border: none;
     border-radius: var(--fluid-s-sm);
     font-family: var(--font-mono);
     font-size: var(--fluid-text-xs);
@@ -1052,14 +1053,14 @@ article {
     width: clamp(3.25rem, 4.5vw, 4.25rem);
     height: clamp(3.25rem, 4.5vw, 4.25rem);
     border-radius: 50% !important;
-    border: 1px solid var(--border-subtle);
+    border: none;
     background-color: var(--bg-surface-subtle);
     color: var(--text-primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .btn-circle-action svg {

@@ -6,6 +6,7 @@
      aria-labelledby="share-modal-title" 
      aria-hidden="true" 
      style="visibility: hidden; opacity: 0;">
+
     <div class="share-modal-card position-relative w-100 overflow-hidden" id="modal-card">
         {{-- Botón de cierre --}}
         <button type="button" 

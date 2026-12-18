@@ -36,7 +36,7 @@
                    data-flip-card
                    data-flip-id="project-{{ $item->slug }}"
                    data-magnetic data-magnetic-strength="0.04">
-                    <div class="project-showcase-media card-media-wrapper position-relative w-100 overflow-hidden aspect-16-9 bg-surface border-subtle"
+                    <div class="project-showcase-media card-media-wrapper position-relative w-100 overflow-hidden aspect-16-9 bg-surface"
                          data-flip-id="project-{{ $item->slug }}"
                          data-flip-element="image">
                         @if ($itemThumb)

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BrandIdentityController;
+use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\ColorPaletteController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\ContentTypeController;
@@ -49,6 +50,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'active'
         Route::resource('users', UserController::class);
         Route::patch('users/{user}/telemetry', [UserController::class, 'toggleTelemetry'])->name('users.telemetry');
         Route::patch('users/{user}/status', [UserController::class, 'toggleStatus'])->name('users.status');
+
+        // ── Editorial Calendar (Super Admin Only) ───────────────────────────
+        Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
+        Route::get('calendar/pdf', [CalendarController::class, 'pdf'])->name('calendar.pdf');
+        Route::get('calendar/badges-pdf', [CalendarController::class, 'badgesPdf'])->name('calendar.badges-pdf');
+        Route::patch('calendar/settings', [CalendarController::class, 'update'])->name('calendar.update');
     });
 
     // ── Universal CPT Content CRUD (Sin /c/ - URLs limpias /admin/{typeSlug}) ──
@@ -60,51 +67,51 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'active'
 
     // ── Universal CPT Taxonomies (Categorías y Etiquetas por CPT) ──────────
     Route::get('{typeSlug}/categories', [TaxonomyController::class, 'categories'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.categories.index');
     Route::post('{typeSlug}/categories', [TaxonomyController::class, 'storeCategory'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.categories.store');
     Route::match(['put', 'patch'], '{typeSlug}/categories/{category}', [TaxonomyController::class, 'updateCategory'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.categories.update');
     Route::delete('{typeSlug}/categories/{category}', [TaxonomyController::class, 'destroyCategory'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.categories.destroy');
 
     Route::get('{typeSlug}/tags', [TaxonomyController::class, 'tags'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.tags.index');
     Route::post('{typeSlug}/tags', [TaxonomyController::class, 'storeTag'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.tags.store');
     Route::match(['put', 'patch'], '{typeSlug}/tags/{tag}', [TaxonomyController::class, 'updateTag'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.tags.update');
     Route::delete('{typeSlug}/tags/{tag}', [TaxonomyController::class, 'destroyTag'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.tags.destroy');
 
     Route::post('{typeSlug}/reorder', [ContentController::class, 'reorder'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.reorder');
     Route::get('{typeSlug}', [ContentController::class, 'index'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.index');
     Route::get('{typeSlug}/create', [ContentController::class, 'create'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.create');
     Route::post('{typeSlug}', [ContentController::class, 'store'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.store');
     Route::get('{typeSlug}/{content}/edit', [ContentController::class, 'edit'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.edit');
     Route::match(['put', 'patch'], '{typeSlug}/{content}', [ContentController::class, 'update'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.update');
     Route::delete('{typeSlug}/{content}', [ContentController::class, 'destroy'])
-        ->where('typeSlug', '(?!dashboard|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
+        ->where('typeSlug', '(?!dashboard|calendar|content-types|media|categories|tags|messages|profile|preferences|brand|login|logout|forgot-password|reset-password|verify-email|confirm-password|password|users|api)[a-zA-Z0-9\-_]+')
         ->name('content.destroy');
 
     // ── Media Library (polymorphic) ───────────────────────────────────────

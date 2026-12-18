@@ -129,7 +129,7 @@
     {{-- Imagen Destacada Principal (Ancho Panorámico Extendido con GSAP Flip) --}}
     <div class="container-wide mb-2xl">
         @if ($featuredImage)
-            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden aspect-16-9 bg-surface border-subtle"
+            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden aspect-16-9 bg-surface"
                  data-flip-id="post-{{ $content->slug }}"
                  data-flip-element="image">
                 <img src="{{ $featuredImage->url }}"
@@ -139,7 +139,7 @@
                      loading="eager">
             </div>
         @else
-            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden d-flex align-items-center justify-content-center bg-surface-subtle border-subtle"
+            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden d-flex align-items-center justify-content-center bg-surface-subtle"
                  data-flip-id="post-{{ $content->slug }}"
                  data-flip-element="image"
                  style="aspect-ratio: 21/9; min-height: 200px;">
@@ -157,7 +157,7 @@
         {{-- Columna Lateral: Table of Contents & Ficha Rápida (Desktop) --}}
         <aside class="col-12 col-lg-4 col-xl-3 d-none d-lg-block">
             <div class="toc-sidebar-sticky">
-                <div class="p-4 rounded-4 bg-surface-subtle border-subtle mb-4">
+                <div class="p-4 rounded-4 bg-surface-subtle mb-4">
                     <span class="font-mono text-fluid-xs text-muted text-uppercase tracking-wider d-block mb-3">
                         Índice del Ensayo
                     </span>

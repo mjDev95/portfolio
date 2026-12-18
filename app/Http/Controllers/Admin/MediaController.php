@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreMediaRequest;
 use App\Models\Content;
 use App\Models\Media;
+use App\Support\ImageOptimizer;
 use App\Support\SecureFileUploader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -308,6 +309,22 @@ class MediaController extends Controller
 
         $baseName = pathinfo($media->file_name, PATHINFO_FILENAME);
         $downloadName = Str::slug($baseName ?: 'imagen').'.webp';
+
+        $fullPath = $disk->path($media->file_path);
+        $isWebp = str_ends_with(strtolower($media->file_path), '.webp') || $media->mime_type === 'image/webp';
+
+        if (! $isWebp && file_exists($fullPath) && str_starts_with($media->mime_type ?? '', 'image/')) {
+            $tempDir = storage_path('app/temp');
+            if (! file_exists($tempDir)) {
+                mkdir($tempDir, 0755, true);
+            }
+            $tempWebp = $tempDir.'/'.Str::uuid().'.webp';
+            if (ImageOptimizer::convertToWebpLossless($fullPath, $tempWebp)) {
+                return response()->download($tempWebp, $downloadName, [
+                    'Content-Type' => 'image/webp',
+                ])->deleteFileAfterSend(true);
+            }
+        }
 
         return $disk->download($media->file_path, $downloadName, [
             'Content-Type' => 'image/webp',

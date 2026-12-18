@@ -41,7 +41,7 @@ class HeifMediaProcessingTest extends TestCase
      */
     private function createRealHeicFile(string $filename = 'sample.heic'): UploadedFile
     {
-        $tmpDir = sys_get_temp_dir();
+        $tmpDir = is_dir('/tmp') ? '/tmp' : sys_get_temp_dir();
         $tmpJpg = $tmpDir.'/temp_'.uniqid().'.jpg';
         $tmpHeic = $tmpDir.'/'.uniqid().'_'.$filename;
 
@@ -59,9 +59,11 @@ class HeifMediaProcessingTest extends TestCase
         }
 
         if (PHP_OS_FAMILY === 'Darwin' && file_exists('/usr/bin/sips')) {
-            exec('/usr/bin/sips -s format heic '.escapeshellarg($tmpJpg).' --out '.escapeshellarg($tmpHeic).' 2>&1');
-        } else {
-            // Fallback: simular como archivo binario si sips no está presente
+            @exec('/usr/bin/sips -s format heic '.escapeshellarg($tmpJpg).' --out '.escapeshellarg($tmpHeic).' 2>&1');
+        }
+
+        if (! file_exists($tmpHeic)) {
+            // Fallback: simular como archivo binario si sips no pudo generar el archivo
             copy($tmpJpg, $tmpHeic);
         }
 

@@ -25,7 +25,7 @@
 
     @if ($heroImage)
         <div class="container-wide mb-2xl">
-            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden aspect-16-9 bg-surface border-subtle"
+            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden aspect-16-9 bg-surface"
                  data-flip-id="project-{{ $content->slug }}"
                  data-flip-element="image">
                 <img src="{{ $heroImage->url }}"
@@ -93,7 +93,7 @@
                     <div class="row g-3">
                         @foreach ($content->gallery as $media)
                             <div class="col-12 col-md-6">
-                                <div class="overflow-hidden rounded-3 border-subtle bg-surface-subtle" style="aspect-ratio: 4/3;">
+                                <div class="overflow-hidden rounded-3 bg-surface-subtle" style="aspect-ratio: 4/3;">
                                     <img src="{{ $media->url }}"
                                          alt="{{ $media->alt ?: ($media->caption ?: ($media->title ?: $content->title)) }}"
                                          title="{{ $media->title ?: ($media->caption ?: $content->title) }}"
@@ -112,7 +112,7 @@
         {{-- Ficha Técnica con Campos Personalizados Dinámicos (EAV) --}}
         @if (!empty($content->custom_values) && count($content->custom_values) > 0)
             <div class="col-12 col-lg-4">
-                <div class="p-4 rounded-4 bg-surface-subtle border-subtle">
+                <div class="p-4 rounded-4 bg-surface-subtle">
                     <h3 class="h6 text-muted text-uppercase tracking-wider mb-3">Información Específica</h3>
                     <dl class="mb-0">
                         @php

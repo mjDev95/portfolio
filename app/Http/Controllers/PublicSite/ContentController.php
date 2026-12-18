@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Content;
 use App\Models\ContentType;
 use App\Models\Tag;
+use App\Models\User;
 use App\Services\PortfolioCacheService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -14,20 +15,37 @@ use Illuminate\Http\RedirectResponse;
 
 class ContentController extends Controller
 {
+    protected function getTenant(): ?User
+    {
+        return app()->bound('currentTenant') ? app('currentTenant') : User::getPrimaryClient();
+    }
+
+    protected function isCustomTenant(): bool
+    {
+        return app()->bound('isCustomTenant') ? (bool) app('isCustomTenant') : false;
+    }
+
     public function index(string $typeSlug): View|JsonResponse|RedirectResponse
     {
-        $cptId = PortfolioCacheService::rememberPublicCptId($typeSlug, function () use ($typeSlug) {
-            return ContentType::where('is_public', true)
-                ->where(function ($q) use ($typeSlug) {
-                    $q->where('public_slug', $typeSlug)
-                        ->orWhere('slug', $typeSlug);
-                })
-                ->value('id');
-        });
+        $tenant = $this->getTenant();
+        $isCustom = $this->isCustomTenant();
+        $tenantUserIds = $tenant ? $tenant->getTenantUserIds() : [];
 
-        abort_unless($cptId, 404);
+        $cptQuery = ContentType::where('is_public', true)
+            ->where(function ($q) use ($typeSlug) {
+                $q->where('public_slug', $typeSlug)
+                    ->orWhere('slug', $typeSlug);
+            });
 
-        $cpt = ContentType::findOrFail($cptId);
+        if ($isCustom && ! empty($tenantUserIds)) {
+            $cptQuery->where(function ($q) use ($tenantUserIds) {
+                $q->whereIn('user_id', $tenantUserIds)
+                    ->orWhereNull('user_id')
+                    ->orWhereHas('users', fn ($u) => $u->whereIn('users.id', $tenantUserIds));
+            });
+        }
+
+        $cpt = $cptQuery->firstOrFail();
 
         $selectedCategory = request('categoria') ?: request('category');
 
@@ -39,13 +57,17 @@ class ContentController extends Controller
             ], 301);
         }
 
-        $query = Content::where('content_type_id', $cpt->id)
-            ->with([
-                'media' => fn ($q) => $q->where('content_media.collection', 'thumbnail'),
-                'categories',
-                'tags',
-            ])
-            ->published();
+        $query = Content::where('content_type_id', $cpt->id);
+
+        if ($isCustom && ! empty($tenantUserIds)) {
+            $query->whereIn('user_id', $tenantUserIds);
+        }
+
+        $query->with([
+            'media' => fn ($q) => $q->where('content_media.collection', 'thumbnail'),
+            'categories',
+            'tags',
+        ])->published();
 
         $query->orderBy('sort_order')->orderByDesc('published_at');
 
@@ -85,10 +107,14 @@ class ContentController extends Controller
             $total = $contents->total();
         }
 
-        $categories = Category::whereHas('contents', function ($q) use ($cpt) {
-            $q->where('content_type_id', $cpt->id)->published();
-        })->withCount(['contents' => function ($q) use ($cpt) {
-            $q->where('content_type_id', $cpt->id)->published();
+        $categories = Category::whereHas('contents', function ($q) use ($cpt, $isCustom, $tenantUserIds) {
+            $q->where('content_type_id', $cpt->id)
+                ->when($isCustom && ! empty($tenantUserIds), fn ($sub) => $sub->whereIn('user_id', $tenantUserIds))
+                ->published();
+        })->withCount(['contents' => function ($q) use ($cpt, $isCustom, $tenantUserIds) {
+            $q->where('content_type_id', $cpt->id)
+                ->when($isCustom && ! empty($tenantUserIds), fn ($sub) => $sub->whereIn('user_id', $tenantUserIds))
+                ->published();
         }])->get();
 
         $view = view()->exists("public.content.{$cpt->slug}.index")
@@ -102,10 +128,11 @@ class ContentController extends Controller
             'contentType' => $cpt,
             'contents' => $contents,
             'categories' => $categories,
-            'selectedCategory' => null,
+            'selectedCategory' => $selectedCategory,
             'hasMore' => $hasMore,
             'nextPage' => $nextPage,
             'total' => $total,
+            'tenant' => $tenant,
         ]);
     }
 
@@ -114,22 +141,30 @@ class ContentController extends Controller
      */
     public function category(string $typeSlug, string $categorySlug): View|JsonResponse
     {
-        $cptId = PortfolioCacheService::rememberPublicCptId($typeSlug, function () use ($typeSlug) {
-            return ContentType::where('is_public', true)
-                ->where(function ($q) use ($typeSlug) {
-                    $q->where('public_slug', $typeSlug)
-                        ->orWhere('slug', $typeSlug);
-                })
-                ->value('id');
-        });
+        $tenant = $this->getTenant();
+        $isCustom = $this->isCustomTenant();
+        $tenantUserIds = $tenant ? $tenant->getTenantUserIds() : [];
 
-        abort_unless($cptId, 404);
+        $cptQuery = ContentType::where('is_public', true)
+            ->where(function ($q) use ($typeSlug) {
+                $q->where('public_slug', $typeSlug)
+                    ->orWhere('slug', $typeSlug);
+            });
 
-        $cpt = ContentType::findOrFail($cptId);
+        if ($isCustom && ! empty($tenantUserIds)) {
+            $cptQuery->where(function ($q) use ($tenantUserIds) {
+                $q->whereIn('user_id', $tenantUserIds)
+                    ->orWhereNull('user_id')
+                    ->orWhereHas('users', fn ($u) => $u->whereIn('users.id', $tenantUserIds));
+            });
+        }
+
+        $cpt = $cptQuery->firstOrFail();
 
         $category = Category::where('slug', $categorySlug)->firstOrFail();
 
         $query = Content::where('content_type_id', $cpt->id)
+            ->when($isCustom && ! empty($tenantUserIds), fn ($q) => $q->whereIn('user_id', $tenantUserIds))
             ->whereHas('categories', function ($q) use ($category) {
                 $q->where('categories.id', $category->id);
             })
@@ -178,10 +213,14 @@ class ContentController extends Controller
             $total = $contents->total();
         }
 
-        $categories = Category::whereHas('contents', function ($q) use ($cpt) {
-            $q->where('content_type_id', $cpt->id)->published();
-        })->withCount(['contents' => function ($q) use ($cpt) {
-            $q->where('content_type_id', $cpt->id)->published();
+        $categories = Category::whereHas('contents', function ($q) use ($cpt, $isCustom, $tenantUserIds) {
+            $q->where('content_type_id', $cpt->id)
+                ->when($isCustom && ! empty($tenantUserIds), fn ($sub) => $sub->whereIn('user_id', $tenantUserIds))
+                ->published();
+        })->withCount(['contents' => function ($q) use ($cpt, $isCustom, $tenantUserIds) {
+            $q->where('content_type_id', $cpt->id)
+                ->when($isCustom && ! empty($tenantUserIds), fn ($sub) => $sub->whereIn('user_id', $tenantUserIds))
+                ->published();
         }])->get();
 
         $view = view()->exists("public.content.{$cpt->slug}.category")
@@ -200,6 +239,7 @@ class ContentController extends Controller
             'hasMore' => $hasMore,
             'nextPage' => $nextPage,
             'total' => $total,
+            'tenant' => $tenant,
         ]);
     }
 
@@ -208,22 +248,30 @@ class ContentController extends Controller
      */
     public function tag(string $typeSlug, string $tagSlug): View|JsonResponse
     {
-        $cptId = PortfolioCacheService::rememberPublicCptId($typeSlug, function () use ($typeSlug) {
-            return ContentType::where('is_public', true)
-                ->where(function ($q) use ($typeSlug) {
-                    $q->where('public_slug', $typeSlug)
-                        ->orWhere('slug', $typeSlug);
-                })
-                ->value('id');
-        });
+        $tenant = $this->getTenant();
+        $isCustom = $this->isCustomTenant();
+        $tenantUserIds = $tenant ? $tenant->getTenantUserIds() : [];
 
-        abort_unless($cptId, 404);
+        $cptQuery = ContentType::where('is_public', true)
+            ->where(function ($q) use ($typeSlug) {
+                $q->where('public_slug', $typeSlug)
+                    ->orWhere('slug', $typeSlug);
+            });
 
-        $cpt = ContentType::findOrFail($cptId);
+        if ($isCustom && ! empty($tenantUserIds)) {
+            $cptQuery->where(function ($q) use ($tenantUserIds) {
+                $q->whereIn('user_id', $tenantUserIds)
+                    ->orWhereNull('user_id')
+                    ->orWhereHas('users', fn ($u) => $u->whereIn('users.id', $tenantUserIds));
+            });
+        }
+
+        $cpt = $cptQuery->firstOrFail();
 
         $tag = Tag::where('slug', $tagSlug)->firstOrFail();
 
         $query = Content::where('content_type_id', $cpt->id)
+            ->when($isCustom && ! empty($tenantUserIds), fn ($q) => $q->whereIn('user_id', $tenantUserIds))
             ->whereHas('tags', function ($q) use ($tag) {
                 $q->where('tags.id', $tag->id);
             })
@@ -272,13 +320,20 @@ class ContentController extends Controller
             $total = $contents->total();
         }
 
-        $tags = Tag::whereHas('contents', function ($q) use ($cpt) {
-            $q->where('content_type_id', $cpt->id)->published();
-        })->withCount(['contents' => function ($q) use ($cpt) {
-            $q->where('content_type_id', $cpt->id)->published();
+        $tags = Tag::whereHas('contents', function ($q) use ($cpt, $isCustom, $tenantUserIds) {
+            $q->where('content_type_id', $cpt->id)
+                ->when($isCustom && ! empty($tenantUserIds), fn ($sub) => $sub->whereIn('user_id', $tenantUserIds))
+                ->published();
+        })->withCount(['contents' => function ($q) use ($cpt, $isCustom, $tenantUserIds) {
+            $q->where('content_type_id', $cpt->id)
+                ->when($isCustom && ! empty($tenantUserIds), fn ($sub) => $sub->whereIn('user_id', $tenantUserIds))
+                ->published();
         }])->orderBy('name')->get();
 
-        $totalAll = Content::where('content_type_id', $cpt->id)->published()->count();
+        $totalAll = Content::where('content_type_id', $cpt->id)
+            ->when($isCustom && ! empty($tenantUserIds), fn ($q) => $q->whereIn('user_id', $tenantUserIds))
+            ->published()
+            ->count();
 
         $view = view()->exists("public.content.{$cpt->slug}.tag")
             ? "public.content.{$cpt->slug}.tag"
@@ -299,39 +354,50 @@ class ContentController extends Controller
             'hasMore' => $hasMore,
             'nextPage' => $nextPage,
             'total' => $total,
+            'tenant' => $tenant,
         ]);
     }
 
     public function show(string $typeSlug, string $slug): View
     {
-        $cptId = PortfolioCacheService::rememberPublicCptId($typeSlug, function () use ($typeSlug) {
-            return ContentType::where('is_public', true)
-                ->where(function ($q) use ($typeSlug) {
-                    $q->where('public_slug', $typeSlug)
-                        ->orWhere('slug', $typeSlug);
-                })
-                ->value('id');
-        });
+        $tenant = $this->getTenant();
+        $isCustom = $this->isCustomTenant();
+        $tenantUserIds = $tenant ? $tenant->getTenantUserIds() : [];
 
-        abort_unless($cptId, 404);
+        $cptQuery = ContentType::with('customFields')->where('is_public', true)
+            ->where(function ($q) use ($typeSlug) {
+                $q->where('public_slug', $typeSlug)
+                    ->orWhere('slug', $typeSlug);
+            });
 
-        $cpt = ContentType::with('customFields')->findOrFail($cptId);
+        if ($isCustom && ! empty($tenantUserIds)) {
+            $cptQuery->where(function ($q) use ($tenantUserIds) {
+                $q->whereIn('user_id', $tenantUserIds)
+                    ->orWhereNull('user_id')
+                    ->orWhereHas('users', fn ($u) => $u->whereIn('users.id', $tenantUserIds));
+            });
+        }
 
-        $contentId = PortfolioCacheService::rememberPublicContentId($cpt->slug, $slug, function () use ($cpt, $slug) {
+        $cpt = $cptQuery->firstOrFail();
+
+        $contentId = PortfolioCacheService::rememberPublicContentId($cpt->slug, $slug, function () use ($cpt, $slug, $isCustom, $tenantUserIds) {
             return Content::where('content_type_id', $cpt->id)
                 ->where('slug', $slug)
+                ->when($isCustom && ! empty($tenantUserIds), fn ($q) => $q->whereIn('user_id', $tenantUserIds))
                 ->published()
                 ->value('id');
-        });
+        }, $isCustom ? $tenant?->id : null);
 
         abort_unless($contentId, 404);
 
         $content = Content::where('id', $contentId)
+            ->when($isCustom && ! empty($tenantUserIds), fn ($q) => $q->whereIn('user_id', $tenantUserIds))
             ->with(['media', 'categories', 'tags', 'user'])
             ->firstOrFail();
 
         // Interlinking SEO: Siguiente proyecto (por sort_order / fecha de publicación)
         $nextPost = Content::where('content_type_id', $cpt->id)
+            ->when($isCustom && ! empty($tenantUserIds), fn ($q) => $q->whereIn('user_id', $tenantUserIds))
             ->published()
             ->where('id', '!=', $content->id)
             ->where(function ($q) use ($content) {
@@ -352,6 +418,7 @@ class ContentController extends Controller
         // Si es el último, cicla al primer proyecto disponible para garantizar siempre interlinking SEO continuo
         if (! $nextPost) {
             $nextPost = Content::where('content_type_id', $cpt->id)
+                ->when($isCustom && ! empty($tenantUserIds), fn ($q) => $q->whereIn('user_id', $tenantUserIds))
                 ->published()
                 ->where('id', '!=', $content->id)
                 ->with([
@@ -364,6 +431,7 @@ class ContentController extends Controller
         }
 
         $otherPosts = Content::where('content_type_id', $cpt->id)
+            ->when($isCustom && ! empty($tenantUserIds), fn ($q) => $q->whereIn('user_id', $tenantUserIds))
             ->published()
             ->where('id', '!=', $content->id)
             ->with([
@@ -388,6 +456,7 @@ class ContentController extends Controller
             'otherPosts' => $otherPosts,
             'nextPost' => $nextPost,
             'nextProject' => $nextPost,
+            'tenant' => $tenant,
         ]);
     }
 }

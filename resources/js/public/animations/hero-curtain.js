@@ -2,8 +2,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from '../lib/smooth-scroll';
 import { splitTextIntoChars, finalizeBlurChars, animateBlurChars } from './shared/text-reveal';
 import { triggerHeroEditorialCounters, resetHeroEditorialCounters } from './hero-editorial';
+import { buildHairSubtractMask } from './shared/subtract-mask';
 
 let curtainCtx = null;
+let hairMasks = [];
 
 /**
  * Reverts the hero curtain GSAP context, terminating tweens and ScrollTriggers.
@@ -13,6 +15,8 @@ export function cleanupHeroCurtain() {
         curtainCtx.revert();
         curtainCtx = null;
     }
+    hairMasks.forEach((mask) => mask.destroy());
+    hairMasks = [];
 }
 
 /**
@@ -54,6 +58,33 @@ export function initHeroCurtain(container) {
     const circleElements = section.querySelectorAll('.brand-vector-lines circle, .brand-vector-lines ellipse');
     const pathElements = section.querySelectorAll('.brand-vector-lines path');
     const vectorSolidPaths = section.querySelectorAll('.brand-vector-solid path');
+    const solidSilhouettePaths = section.querySelectorAll('.brand-vector-solid .svg-solid-silhouette path');
+    const solidFeaturePaths = section.querySelectorAll('.brand-vector-solid .svg-solid-feature:not([data-solid-part]) path');
+    const solidNoseMouthPaths = section.querySelectorAll('.brand-vector-solid [data-solid-part="nose-mouth"] path');
+    const solidEyePaths = section.querySelectorAll('.brand-vector-solid [data-solid-part="eyes"] path');
+    const solidGlassesPaths = section.querySelectorAll('.brand-vector-solid [data-solid-part="glasses"] path');
+
+    const strokeArcSpecs = [...section.querySelectorAll('.brand-vector-lines [data-stroke-arc]')].map((group) => {
+        const shape = group.querySelector('ellipse, circle, path');
+        const [startDeg, arcDeg] = (group.getAttribute('data-stroke-arc') || '0,90').split(',').map(Number);
+        const totalLen = shape && typeof shape.getTotalLength === 'function' ? shape.getTotalLength() : 0;
+        return {
+            shape,
+            arcGroup: group.getAttribute('data-arc-group') || 'nose-mouth',
+            totalLen,
+            startOffset: (startDeg / 360) * totalLen,
+            arcLen: (arcDeg / 360) * totalLen,
+        };
+    }).filter((item) => item.shape && item.totalLen > 0);
+
+    hairMasks = [...section.querySelectorAll('.hero-curtain-layer')]
+        .map((layer, idx) => buildHairSubtractMask(layer, `hero-hair-mask-${idx}`))
+        .filter(Boolean);
+    const useHairSubtract = hairMasks.length > 0;
+    const hairEntries = hairMasks.flatMap((m) => m.entries);
+    const hairMaskShapes = hairEntries.map((e) => e.maskShape);
+    const hairCompleteRects = hairMasks.map((m) => m.completeRect);
+    const hairEntryByLine = new Map(hairEntries.map((e) => [e.line, e]));
 
     const eyePupils = section.querySelectorAll('.eye-pupil-zoom, [data-zoom-lens]');
     const portalDisc = section.querySelector('[data-portal-disc]');
@@ -73,7 +104,11 @@ export function initHeroCurtain(container) {
         gsap.set(brandSymbols, { opacity: 1, scale: 1, x: 0, y: 0 });
     }
     if (symbolSolids.length) {
-        gsap.set(symbolSolids, { opacity: 0 });
+        gsap.set(symbolSolids, { opacity: useHairSubtract ? 1 : 0 });
+    }
+    if (useHairSubtract) {
+        gsap.set(hairMaskShapes, { opacity: 0 });
+        gsap.set(hairCompleteRects, { opacity: 0 });
     }
     if (symbolLines.length) {
         gsap.set(symbolLines, { opacity: 1 });
@@ -81,15 +116,40 @@ export function initHeroCurtain(container) {
 
     // Inicializar círculos y rectángulos en escala 0 y opacidad 0 (burbujas cerradas en sus propios centros)
     if (lineElements.length) {
+        // Sin transformBox:fill-box (CSS ni GSAP): GSAP resuelve el origen SVG con el bbox local y
+        // evita hornear un translate que desalinea las líneas respecto al sólido.
         gsap.set(lineElements, {
             scale: 0,
             opacity: 0,
-            transformBox: 'fill-box',
             transformOrigin: '50% 50%',
         });
     }
 
-    if (vectorSolidPaths.length) {
+    if (useHairSubtract) {
+        if (solidSilhouettePaths.length) {
+            gsap.set(solidSilhouettePaths, { opacity: 1 });
+        }
+        if (solidFeaturePaths.length) {
+            gsap.set(solidFeaturePaths, { opacity: 1 });
+        }
+        if (solidNoseMouthPaths.length) {
+            gsap.set(solidNoseMouthPaths, { opacity: 0 });
+        }
+        if (solidEyePaths.length) {
+            gsap.set(solidEyePaths, { opacity: 0 });
+        }
+        if (solidGlassesPaths.length) {
+            gsap.set(solidGlassesPaths, { opacity: 0 });
+        }
+        strokeArcSpecs.forEach(({ shape, totalLen }) => {
+            gsap.set(shape, {
+                strokeDasharray: `${totalLen} ${totalLen}`,
+                strokeDashoffset: 0,
+                strokeWidth: 2,
+                strokeLinecap: 'round',
+            });
+        });
+    } else if (vectorSolidPaths.length) {
         gsap.set(vectorSolidPaths, {
             opacity: 0,
             transformBox: 'fill-box',
@@ -348,24 +408,186 @@ export function initHeroCurtain(container) {
     // Incrustamos el florecimiento de líneas al inicio del scroll de la cortina (inicia en 0.08)
     tl.add(linesTl, 0.08);
 
-    // 7. FASE 2: Pintado / Revelado de la Silueta Sólida (ico-sould)
-    // ESTRICTO: Se programa con '>+0.12' para iniciar SÓLO DESPUÉS de que linesTl haya concluido al 100%
-    // más un margen de espera de seguridad donde todas las figuras ya están inmóviles en su sitio
-    if (symbolSolids.length) {
-        tl.to(symbolSolids, {
-            opacity: 1,
-            duration: 0.24,
-            ease: 'power2.out',
-        }, '>+0.12');
-    }
+    // 7. FASE 2: Pintado / Sustracción del Sólido (solo DESPUÉS de que el lineal esté en su posición final)
+    if (useHairSubtract) {
+        const hairAddEntries = hairEntries.filter((e) => e.section === 'hair' && e.role === 'add');
+        const hairSubEntries = hairEntries.filter((e) => e.section === 'hair' && e.role === 'sub');
+        const faceEntries = hairEntries.filter((e) => e.section === 'face');
+        const glassesEntries = hairEntries.filter((e) => e.section === 'glasses');
+        const arcLines = section.querySelectorAll('.brand-vector-lines .svg-line-arc path');
+        const frameLines = section.querySelectorAll('.brand-vector-lines .svg-line-frame rect');
 
-    if (vectorSolidPaths.length) {
-        tl.to(vectorSolidPaths, {
-            opacity: 1,
-            duration: 0.24,
-            stagger: 0.01,
-            ease: 'power2.out',
-        }, '<');
+        const hairAddShapes = hairAddEntries.map((e) => e.maskShape);
+        const hairAddLines = hairAddEntries.map((e) => e.line);
+        const hairSubShapes = hairSubEntries.map((e) => e.maskShape);
+        const hairSubLines = hairSubEntries.map((e) => e.line);
+        const faceShapes = faceEntries.map((e) => e.maskShape);
+        const faceLines = faceEntries.map((e) => e.line).filter((el) => !el.closest('[data-stroke-arc]'));
+        const glassesShapes = glassesEntries.map((e) => e.maskShape);
+        const glassesLines = glassesEntries.map((e) => e.line);
+
+        const subtractTl = gsap.timeline();
+
+        // 7.1 Cabello
+        if (hairAddShapes.length) {
+            subtractTl.to(hairAddShapes, {
+                opacity: 1,
+                duration: 0.03,
+                stagger: { each: 0.015, from: 'start' },
+                ease: 'none',
+            }, 0);
+            subtractTl.to(hairAddLines, {
+                opacity: 0,
+                duration: 0.03,
+                stagger: { each: 0.015, from: 'start' },
+                ease: 'none',
+            }, 0);
+        }
+
+        if (hairSubShapes.length) {
+            subtractTl.to(hairSubShapes, {
+                opacity: 1,
+                duration: 0.03,
+                stagger: 0.03,
+                ease: 'none',
+            }, 0.14);
+            subtractTl.to(hairSubLines, {
+                opacity: 0,
+                duration: 0.03,
+                stagger: 0.03,
+                ease: 'none',
+            }, 0.14);
+        }
+
+        // 7.2 Contorno del rostro (ignorando los 2 rectángulos, que solo se desvanecen)
+        if (faceShapes.length) {
+            subtractTl.to(faceShapes, {
+                opacity: 1,
+                duration: 0.03,
+                stagger: { each: 0.018, from: 'end' },
+                ease: 'none',
+            }, '>+0.02');
+            subtractTl.to(faceLines, {
+                opacity: 0,
+                duration: 0.03,
+                stagger: { each: 0.018, from: 'end' },
+                ease: 'none',
+            }, '<');
+        }
+
+        if (frameLines.length || arcLines.length) {
+            subtractTl.to([...frameLines, ...arcLines], {
+                opacity: 0,
+                duration: 0.08,
+                ease: 'none',
+            }, '<');
+        }
+
+        // 7.3 Boca y nariz + 7.4 Ojos (corte del círculo al arco + engrosado al gris)
+        const noseMouthArcs = strokeArcSpecs.filter((item) => item.arcGroup === 'nose-mouth');
+        const eyeArcs = strokeArcSpecs.filter((item) => item.arcGroup === 'eyes');
+
+        if (noseMouthArcs.length) {
+            const arcShapes = noseMouthArcs.map((item) => item.shape);
+            subtractTl.addLabel('arc-cut', '>+0.02');
+
+            noseMouthArcs.forEach(({ shape, totalLen, startOffset, arcLen }) => {
+                subtractTl.to(shape, {
+                    strokeDasharray: `${arcLen} ${totalLen}`,
+                    strokeDashoffset: -startOffset,
+                    duration: 0.14,
+                    ease: 'power2.inOut',
+                }, 'arc-cut');
+            });
+
+            subtractTl.to(arcShapes, {
+                strokeWidth: 13,
+                stroke: 'rgb(211, 212, 207)',
+                duration: 0.16,
+                ease: 'power2.out',
+            }, '>+0.02');
+
+            if (solidNoseMouthPaths.length) {
+                subtractTl.set(solidNoseMouthPaths, { opacity: 1 }, '>');
+                subtractTl.set(arcShapes, { opacity: 0 }, '<');
+            }
+        }
+
+        // 7.4 Ojos: los círculos exteriores se recortan al arco del párpado y engrosan; las pupilas pasan a sólido
+        if (eyeArcs.length || glassesShapes.length) {
+            const eyeArcShapes = eyeArcs.map((item) => item.shape);
+            subtractTl.addLabel('eye-cut', '>+0.02');
+
+            eyeArcs.forEach(({ shape, totalLen, startOffset, arcLen }) => {
+                subtractTl.to(shape, {
+                    strokeDasharray: `${arcLen} ${totalLen}`,
+                    strokeDashoffset: -startOffset,
+                    duration: 0.14,
+                    ease: 'power2.inOut',
+                }, 'eye-cut');
+            });
+
+            if (eyeArcShapes.length) {
+                subtractTl.to(eyeArcShapes, {
+                    strokeWidth: 13,
+                    stroke: 'rgb(211, 212, 207)',
+                    duration: 0.16,
+                    ease: 'power2.out',
+                }, '>+0.02');
+            }
+
+            if (glassesShapes.length) {
+                subtractTl.to(glassesShapes, {
+                    opacity: 1,
+                    duration: 0.03,
+                    stagger: 0.02,
+                    ease: 'none',
+                }, '<');
+                subtractTl.to(glassesLines, {
+                    opacity: 0,
+                    duration: 0.03,
+                    stagger: 0.02,
+                    ease: 'none',
+                }, '<');
+            }
+
+            if (solidEyePaths.length) {
+                subtractTl.set(solidEyePaths, { opacity: 1 }, '>');
+                if (eyeArcShapes.length) {
+                    subtractTl.set(eyeArcShapes, { opacity: 0 }, '<');
+                }
+            }
+        }
+
+        // 7.5 Marco de lentes hasta el último
+        if (solidGlassesPaths.length) {
+            subtractTl.to(solidGlassesPaths, {
+                opacity: 1,
+                duration: 0.04,
+                ease: 'none',
+            }, '>+0.03');
+        }
+
+        tl.add(subtractTl, '>+0.12');
+
+        tl.set(hairCompleteRects, { opacity: 1 }, '>');
+    } else {
+        if (symbolSolids.length) {
+            tl.to(symbolSolids, {
+                opacity: 1,
+                duration: 0.24,
+                ease: 'power2.out',
+            }, '>+0.12');
+        }
+
+        if (vectorSolidPaths.length) {
+            tl.to(vectorSolidPaths, {
+                opacity: 1,
+                duration: 0.24,
+                stagger: 0.01,
+                ease: 'power2.out',
+            }, '<');
+        }
     }
 
     // 8. FASE 3: Desvanecimiento COMPLETO de las geometrías lineales (ico-lines -> opacity: 0)

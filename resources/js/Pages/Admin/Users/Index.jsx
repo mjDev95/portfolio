@@ -23,6 +23,7 @@ import {
     BookOpen,
     Layers,
     FolderGit2,
+    Globe,
     Sparkles,
     PauseCircle,
     PlayCircle,
@@ -35,6 +36,7 @@ const ICON_MAP = {
     BookOpen,
     Layers,
     FolderGit2,
+    Globe,
     Sparkles,
     Boxes,
     FileText,
@@ -218,6 +220,16 @@ export default function Index({ users = {}, roles = [], stats = {} }) {
                                                         <div className="text-xs text-slate-500 dark:text-slate-400">
                                                             {user.email}
                                                         </div>
+                                                        {user.custom_domain ? (
+                                                            <div className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
+                                                                <Globe className="h-3 w-3" />
+                                                                <span>{user.custom_domain}</span>
+                                                            </div>
+                                                        ) : user.slug ? (
+                                                            <div className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+                                                                slug: {user.slug}
+                                                            </div>
+                                                        ) : null}
                                                     </div>
                                                 </div>
                                             </td>

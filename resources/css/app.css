@@ -162,3 +162,34 @@
     }
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   Exportación PDF / Impresión en formato Tabloide Horizontal (17in × 11in)
+   ───────────────────────────────────────────────────────────────────────────── */
+@page {
+    size: 17in 11in;
+    margin: 0.35in;
+}
+
+@media print {
+    html,
+    body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .calendar-print-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+
+    .calendar-print-card {
+        background: #ffffff !important;
+        border-color: #e2e8f0 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
+

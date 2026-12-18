@@ -32,7 +32,7 @@
             @endphp
             <div class="col" data-reveal>
                 <a href="{{ $detailUrl }}"
-                   class="d-block text-decoration-none text-primary h-100 rounded-xl p-3 border-subtle bg-surface-subtle transition-all"
+                   class="d-block text-decoration-none text-primary h-100 rounded-xl p-3 bg-surface-subtle transition-all"
                    data-flip-card data-magnetic>
                     @if ($itemThumb)
                         <div class="media-wrap overflow-hidden mb-3"
@@ -45,7 +45,7 @@
                         </div>
                     @else
                         <div class="media-wrap overflow-hidden mb-3 d-flex align-items-center justify-content-center text-muted"
-                             style="aspect-ratio: 16/10; border-radius: 1rem; background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle);">
+                             style="aspect-ratio: 16/10; border-radius: 1rem; background: var(--bg-surface-subtle);">
                             <span class="text-fluid-xs text-uppercase tracking-wider font-mono">{{ $cpt->singular_name ?? $cpt->name }}</span>
                         </div>
                     @endif

@@ -15,7 +15,7 @@
                     </svg>
                 </div>
                 <h2 class="h1 m-0 fw-semibold text-primary max-w-statement" data-blur-reveal>
-                    Estaré encantado de colaborar contigo
+                     ¿Tienes alguna idea para un proyecto?
                 </h2>
             </div>
 
@@ -54,17 +54,22 @@
                     <div class="col-12 col-sm-6 d-flex flex-column gap-2">
                         <span class="font-mono text-fluid-xs text-muted text-uppercase tracking-widest fw-medium d-inline-flex align-items-center gap-1">Redes</span>
                         <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
-                            <li><a href="https://github.com/mariojoaquingalicia" target="_blank" rel="noopener noreferrer" class="footer-nav-link font-sans text-fluid-lg fw-normal lh-sm text-primary text-decoration-none d-inline-block" data-magnetic>GitHub</a></li>
-                            <li><a href="https://www.linkedin.com/in/mario-joaquin-galicia/" target="_blank" rel="noopener noreferrer" class="footer-nav-link font-sans text-fluid-lg fw-normal lh-sm text-primary text-decoration-none d-inline-block" data-magnetic>LinkedIn</a></li>
-                            <li><a href="https://www.awwwards.com" target="_blank" rel="noopener noreferrer" class="footer-nav-link font-sans text-fluid-lg fw-normal lh-sm text-primary text-decoration-none d-inline-block" data-magnetic>Awwwards</a></li>
+                            @if (!empty($isCustomTenant))
+                                <li><a href="mailto:{{ $primaryAuthor->email }}" class="footer-nav-link font-sans text-fluid-lg fw-normal lh-sm text-primary text-decoration-none d-inline-block" data-magnetic>Correo directo</a></li>
+                                <li><a href="{{ route('contact') }}" class="footer-nav-link font-sans text-fluid-lg fw-normal lh-sm text-primary text-decoration-none d-inline-block" data-magnetic>Contacto</a></li>
+                            @else
+                                <li><a href="https://github.com/mariojoaquingalicia" target="_blank" rel="noopener noreferrer" class="footer-nav-link font-sans text-fluid-lg fw-normal lh-sm text-primary text-decoration-none d-inline-block" data-magnetic>GitHub</a></li>
+                                <li><a href="https://www.linkedin.com/in/mario-joaquin-galicia/" target="_blank" rel="noopener noreferrer" class="footer-nav-link font-sans text-fluid-lg fw-normal lh-sm text-primary text-decoration-none d-inline-block" data-magnetic>LinkedIn</a></li>
+                                <li><a href="https://www.awwwards.com" target="_blank" rel="noopener noreferrer" class="footer-nav-link font-sans text-fluid-lg fw-normal lh-sm text-primary text-decoration-none d-inline-block" data-magnetic>Awwwards</a></li>
+                            @endif
                         </ul>
                     </div>
 
                     {{-- Grupo Contacto Directo: Correo Monumental --}}
                     <div class="col-12 mt-sm mt-lg-md">
                         <div>
-                            <a href="mailto:mjgaliciab@gmail.com" class="footer-contact-link d-inline-flex align-items-baseline gap-1 text-primary text-decoration-none font-heading font-fluid-hero-statement fw-bold lh-tight text-break" data-magnetic data-magnetic-strength="0.15">
-                                <span>mjgaliciab@gmail.com</span>
+                            <a href="mailto:{{ $primaryAuthor->email ?? 'mjgaliciab@gmail.com' }}" class="footer-contact-link d-inline-flex align-items-baseline gap-1 text-primary text-decoration-none font-heading font-fluid-hero-statement fw-bold lh-tight text-break" data-magnetic data-magnetic-strength="0.15">
+                                <span>{{ $primaryAuthor->email ?? 'mjgaliciab@gmail.com' }}</span>
                                 <span class="arrow d-inline-block text-accent font-mono fw-normal h2 lh-1 align-baseline">&nearr;</span>
                             </a>
                         </div>
@@ -76,7 +81,7 @@
 
         {{-- Línea Base Inferior --}}
         <div class="pt-lg border-top-subtle d-flex justify-content-between align-items-center font-mono text-fluid-xs text-muted flex-wrap gap-2">
-            <span>&copy; {{ now()->year }} Mario Joaquín Galicia Blanco &bull; Diseño y desarrollo</span>
+            <span>&copy; {{ now()->year }} {{ !empty($isCustomTenant) ? $primaryAuthor->name : 'Mario Joaquín Galicia Blanco' }} &bull; {{ !empty($isCustomTenant) ? ($primaryAuthor->headline ?? 'Portafolio') : 'Diseño y desarrollo' }}</span>
             <button type="button" 
                     onclick="if (window.openCookieSettings) window.openCookieSettings();" 
                     class="btn-unstyled font-mono text-muted" 

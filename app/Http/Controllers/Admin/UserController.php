@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -39,6 +40,8 @@ class UserController extends Controller
             'id' => $u->id,
             'name' => $u->name,
             'email' => $u->email,
+            'slug' => $u->slug,
+            'custom_domain' => $u->custom_domain,
             'role_id' => $u->role_id,
             'role' => $u->role?->slug ?? 'user',
             'role_name' => $u->role?->name ?? 'Cliente',
@@ -89,15 +92,34 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', 'unique:'.User::class.',slug'],
+            'custom_domain' => ['nullable', 'string', 'max:255', 'unique:'.User::class.',custom_domain'],
             'password' => ['required', Password::defaults()],
             'role_id' => ['required', 'integer', 'exists:roles,id'],
             'has_telemetry' => ['boolean'],
             'is_active' => ['boolean'],
         ]);
 
+        $slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
+        if (empty($slug)) {
+            $slug = 'cliente-'.Str::random(6);
+        }
+        $originalSlug = $slug;
+        $counter = 1;
+        while (User::where('slug', $slug)->exists()) {
+            $slug = $originalSlug.'-'.$counter;
+            $counter++;
+        }
+
+        $customDomain = ! empty($validated['custom_domain'])
+            ? strtolower(trim(preg_replace('#^https?://#i', '', preg_replace('#/+$#', '', $validated['custom_domain']))))
+            : null;
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'slug' => $slug,
+            'custom_domain' => $customDomain,
             'password' => Hash::make($validated['password']),
             'role_id' => $validated['role_id'],
             'has_telemetry' => $validated['has_telemetry'] ?? false,
@@ -141,6 +163,8 @@ class UserController extends Controller
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'slug' => $user->slug,
+            'custom_domain' => $user->custom_domain,
             'role' => $user->role?->slug ?? 'user',
             'role_name' => $user->role?->name ?? 'Cliente',
             'has_telemetry' => (bool) $user->has_telemetry,
@@ -180,6 +204,8 @@ class UserController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'slug' => $user->slug,
+                'custom_domain' => $user->custom_domain,
                 'role_id' => $user->role_id,
                 'role' => $user->role?->slug ?? 'user',
                 'has_telemetry' => (bool) $user->has_telemetry,
@@ -199,6 +225,8 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
+            'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::unique(User::class)->ignore($user->id)],
+            'custom_domain' => ['nullable', 'string', 'max:255', Rule::unique(User::class)->ignore($user->id)],
             'password' => ['nullable', Password::defaults()],
             'role_id' => ['required', 'integer', 'exists:roles,id'],
             'has_telemetry' => ['boolean'],
@@ -209,9 +237,17 @@ class UserController extends Controller
             return back()->with('error', 'No puedes pausar tu propia cuenta de Super Administrador.');
         }
 
+        $customDomain = ! empty($validated['custom_domain'])
+            ? strtolower(trim(preg_replace('#^https?://#i', '', preg_replace('#/+$#', '', $validated['custom_domain']))))
+            : null;
+
+        $slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : $user->slug;
+
         $data = [
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'slug' => $slug,
+            'custom_domain' => $customDomain,
             'role_id' => $validated['role_id'],
             'has_telemetry' => $validated['has_telemetry'] ?? false,
             'is_active' => $validated['is_active'] ?? true,

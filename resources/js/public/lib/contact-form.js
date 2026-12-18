@@ -36,26 +36,27 @@ export function initContactForm(container) {
             });
 
             if (response.status === 419) {
-                setFeedback(feedback, 'Your session expired, please reload the page and try again.', true);
+                setFeedback(feedback, 'La sesión expiró. Por favor recarga la página e intenta de nuevo.', true);
                 return;
             }
 
             if (response.status === 422) {
-                const { errors } = await response.json();
+                const { errors } = await response.json().catch(() => ({}));
                 const firstError = Object.values(errors ?? {})[0]?.[0];
-                setFeedback(feedback, firstError ?? 'Please check the form fields.', true);
+                setFeedback(feedback, firstError ?? 'Por favor verifica los campos del formulario.', true);
                 return;
             }
 
             if (!response.ok) {
-                setFeedback(feedback, 'Something went wrong. Please try again later.', true);
+                setFeedback(feedback, 'Ocurrió un error inesperado. Por favor intenta de nuevo más tarde.', true);
                 return;
             }
 
+            const data = await response.json().catch(() => null);
             form.reset();
-            setFeedback(feedback, 'Thanks — your message has been sent.', false);
+            setFeedback(feedback, data?.message ?? '¡Gracias por tu mensaje! Me pondré en contacto contigo a la brevedad.', false);
         } catch (error) {
-            setFeedback(feedback, 'Network error. Please try again.', true);
+            setFeedback(feedback, 'Error de conexión. Por favor intenta de nuevo.', true);
         } finally {
             submitButton?.removeAttribute('disabled');
         }
@@ -69,4 +70,5 @@ function setFeedback(el, message, isError = false) {
 
     el.textContent = message;
     el.classList.toggle('text-accent', isError);
+    el.classList.toggle('text-success', !isError && !!message);
 }

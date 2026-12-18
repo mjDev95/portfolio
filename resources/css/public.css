@@ -189,17 +189,47 @@ a {
 
 .nav-flat-theme-btn {
     box-shadow: none !important;
-    transition: color 0.2s ease;
+    transition: color 0.2s ease, transform 0.15s ease;
 }
 
 .nav-flat-theme-btn:hover {
     color: var(--text-primary) !important;
+    transform: scale(1.08);
+}
+
+.nav-flat-theme-btn:active {
+    transform: scale(0.92);
 }
 
 html.dark .nav-flat-theme-btn .icon-moon { display: none; }
 html.dark .nav-flat-theme-btn .icon-sun  { display: block; }
 html.light .nav-flat-theme-btn .icon-moon { display: block; }
 html.light .nav-flat-theme-btn .icon-sun  { display: none; }
+
+/* ─────────────────────────────────────────────────────────────
+   VIEW TRANSITIONS API (BARRIDO RADIAL ORGÁNICO DE TEMA)
+   ───────────────────────────────────────────────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 9999;
+}
+
+/* Evita artefactos y congelamientos de transiciones CSS internas durante la captura de View Transitions */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+    transition: none !important;
+}
 
 /* Toggle Circular Magnético (Sin bordes ni sombras, controlado por GSAP) */
 .nav-magnetic-toggle {
@@ -334,11 +364,16 @@ html.light .nav-flat-theme-btn .icon-sun  { display: none; }
     min-height: var(--fluid-nav-toggle-size) !important;
     box-shadow: none !important;
     outline: none !important;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .drawer-theme-circle-btn:hover {
     color: var(--accent) !important;
+    transform: scale(1.06);
+}
+
+.drawer-theme-circle-btn:active {
+    transform: scale(0.94);
 }
 
 html.dark .drawer-theme-circle-btn .icon-moon { display: none; }
@@ -573,7 +608,7 @@ html.light .drawer-theme-circle-btn .icon-sun  { display: none; }
 /* Estructura de Tarjetas */
 .project-media-frame {
     background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    border: none;
     margin-bottom: 0.9rem;
     will-change: transform;
 }
@@ -678,19 +713,161 @@ html.light .drawer-theme-circle-btn .icon-sun  { display: none; }
     width: 100%;
     padding: 0.85rem 1.15rem;
     background-color: var(--input-bg);
-    border: 1px solid var(--input-border);
+    border: none;
     border-radius: 0.75rem;
     color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: var(--fluid-text-sm);
     box-sizing: border-box;
     outline: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition: background-color 0.2s ease;
 }
 
 .form-control-fluid:focus {
-    border-color: var(--accent);
     background-color: var(--bg-surface);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   CONTACT SECTION — ESTILO MINIMALISTA FIEL A REFERENCIA
+   ───────────────────────────────────────────────────────────── */
+.contact-hero-wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.contact-title-monumental {
+    font-family: var(--font-heading);
+    font-size: clamp(2.4rem, 4.8vw, 3.8rem);
+    font-weight: 800;
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block;
+}
+
+.contact-subtitle-clean {
+    font-family: var(--font-sans);
+    font-size: var(--fluid-text-sm);
+    color: var(--text-secondary);
+    line-height: 1.5;
+    max-width: 44ch;
+}
+
+.contact-kicker-clean {
+    font-family: var(--font-heading);
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.contact-input-dark {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    border: none;
+    outline: none;
+    box-sizing: border-box;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+textarea.contact-input-dark {
+    min-height: 130px;
+    resize: vertical;
+}
+
+html.dark .contact-input-dark {
+    background-color: #131417;
+    color: #ffffff;
+}
+
+html.dark .contact-input-dark::placeholder {
+    color: #62666d;
+}
+
+html.light .contact-input-dark {
+    background-color: #f4f5f7;
+    color: #141518;
+}
+
+html.light .contact-input-dark::placeholder {
+    color: #8c9199;
+}
+
+.contact-input-dark:focus {
+    outline: none;
+    background-color: #181a1f;
+}
+
+html.light .contact-input-dark:focus {
+    background-color: #ebecee;
+}
+
+.contact-btn-submit {
+    width: 100%;
+    padding: 0.95rem 1.5rem;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-align: center;
+    cursor: pointer;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.contact-btn-submit:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+html.dark .contact-btn-submit {
+    background-color: #ffffff;
+    color: #0d0f12;
+}
+
+html.light .contact-btn-submit {
+    background-color: #141518;
+    color: #ffffff;
+}
+
+.contact-photo-clean {
+    width: 100%;
+    height: 100%;
+    min-height: 480px;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: #131417;
+}
+
+.contact-photo-clean img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+@media (max-width: 991px) {
+    .contact-photo-clean {
+        min-height: 360px;
+        aspect-ratio: 4 / 4.6;
+        margin-top: 1.5rem;
+    }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -1496,10 +1673,7 @@ html.light .btn-universal.is-active {
 .brand-vector-lines circle,
 .brand-vector-lines ellipse,
 .brand-vector-lines rect {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-    transform: scale(0); /* Anti-FOUC: nacen colapsadas en sus centros antes de JS */
-    opacity: 0;          /* Anti-FOUC: nacen invisibles hasta el florecimiento de scroll */
+    opacity: 0;          /* Anti-FOUC: nacen invisibles hasta el florecimiento de scroll (el origen/escala lo controla GSAP con svgOrigin) */
     will-change: stroke-dashoffset, transform, opacity;
 }
 
@@ -1640,7 +1814,7 @@ html.light .btn-universal.is-active {
 .project-showcase-media {
     aspect-ratio: 16 / 9;
     background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    border: none;
 }
 
 .hero-media-wrapper {
@@ -1705,7 +1879,7 @@ html.light .btn-universal.is-active {
 
 .project-placeholder-media {
     background: radial-gradient(circle at 50% 50%, var(--bg-surface-elevated, #1a1e24) 0%, var(--bg-surface) 100%);
-    border: 1px solid var(--border-subtle);
+    border: none;
 }
 
 .project-category-subtitle {
@@ -2298,10 +2472,10 @@ html.light .btn-share-trigger {
     transform: rotate(12deg) scale(1.08);
 }
 
-/* Modal de Difusión Editorial Global (100% Tokens Fluidos - Cero Bordes) */
+/* Modal de Difusión Editorial Global (100% Tokens Fluidos - Cero Bordes - Blur Sedoso Continuo) */
 .share-modal-backdrop {
     z-index: 10050;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgba(0, 0, 0, 0.72);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     visibility: hidden;
@@ -2310,10 +2484,13 @@ html.light .btn-share-trigger {
 }
 
 html.light .share-modal-backdrop {
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(245, 244, 240, 0.65);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
 
 .share-modal-card {
+    position: relative;
     max-width: min(92vw, 480px);
     background: var(--bg-secondary);
     border-radius: var(--fluid-s-lg);
@@ -2322,7 +2499,7 @@ html.light .share-modal-backdrop {
     outline: none !important;
     box-shadow: none !important;
     transform-origin: 50% 50%;
-    will-change: transform, opacity, filter;
+    will-change: transform, opacity;
 }
 
 html.light .share-modal-card {
@@ -2380,8 +2557,15 @@ html.light .share-modal-close:hover {
 }
 
 .share-pill-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid;
+    grid-template-columns: 1fr;
     gap: var(--fluid-s-xs);
+}
+
+@media (min-width: 576px) {
+    .share-pill-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .share-pill-btn {
@@ -2519,7 +2703,7 @@ html.light .share-url-box:focus-within {
 .author-avatar-wrap {
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid var(--border-subtle);
+    border: none;
     background: var(--bg-surface);
 }
 
@@ -2636,7 +2820,7 @@ html.light .share-url-box:focus-within {
     margin: 2.5em 0;
     padding: 1.5em 2em;
     background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    border: none;
     border-left: 3px solid var(--accent);
     border-radius: 0 1rem 1rem 0;
     font-family: var(--font-heading);
@@ -2655,7 +2839,7 @@ html.light .share-url-box:focus-within {
     font-size: 0.875em;
     padding: 0.2em 0.45em;
     background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    border: none;
     border-radius: 0.35rem;
     color: var(--accent);
 }
@@ -2664,7 +2848,7 @@ html.light .share-url-box:focus-within {
     margin: 2.25em 0;
     padding: 1.5rem;
     background: rgba(13, 15, 18, 0.95);
-    border: 1px solid var(--border-subtle);
+    border: none;
     border-radius: 1rem;
     overflow-x: auto;
     font-family: var(--font-mono);
@@ -2700,7 +2884,133 @@ html.light .share-url-box:focus-within {
     margin: 2.5em 0;
     padding: 1.5rem;
     border-radius: 1rem;
-    border: 1px solid var(--border-subtle);
+    border: none;
     border-left: 4px solid var(--accent);
     background: var(--bg-surface);
+}
+
+/* ─────────────────────────────────────────
+   PÁGINA SOBRE MÍ — CINTA VISUAL Y LISTADOS
+   ───────────────────────────────────────── */
+.about-visual-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--fluid-s-sm);
+}
+
+@media (min-width: 576px) {
+    .about-visual-strip {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .about-visual-strip {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+.about-strip-card {
+    position: relative;
+    border-radius: var(--fluid-s-sm);
+    overflow: hidden;
+    border: none;
+    aspect-ratio: 4 / 5;
+    background-color: var(--surface-subtle);
+}
+
+.about-strip-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+}
+
+.about-strip-card:hover img {
+    transform: scale(1.06);
+}
+
+.about-exp-row {
+    padding-block: var(--fluid-s-md);
+    border-top: 1px solid var(--border-subtle);
+    transition: background-color 0.2s ease;
+}
+
+.about-exp-row:hover {
+    background-color: var(--bg-surface-subtle);
+}
+
+/* ─────────────────────────────────────────
+   ACORDEÓN DE PREGUNTAS FRECUENTES (FAQ)
+   ───────────────────────────────────────── */
+.faq-summary {
+    list-style: none !important;
+    outline: none;
+    transition: color 0.2s ease;
+}
+
+.faq-summary::-webkit-details-marker {
+    display: none !important;
+}
+
+.faq-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: var(--fluid-s-2xs);
+}
+
+.faq-icon {
+    display: inline-block;
+    line-height: 1;
+    transform-origin: center;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+.faq-item[open] .faq-icon {
+    transform: rotate(45deg);
+    color: var(--accent) !important;
+}
+
+.faq-item[open] .faq-summary h3 {
+    color: var(--accent);
+}
+
+.faq-body {
+    animation: faqFadeSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes faqFadeSlide {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ─────────────────────────────────────────
+   INSTANT PHOTO CARD (POLAROID EDITORIAL)
+   ───────────────────────────────────────── */
+.instant-photo-card {
+    background-color: var(--bg-surface);
+    z-index: 2;
+    width: 100%;
+    max-width: 22.375rem;
+    padding: 1rem 1rem 0;
+    aspect-ratio: 2.8/3.4;
+}
+
+.instant-photo-frame {
+    aspect-ratio: 1.2/1.2;
+}
+
+.instant-photo-btn {
+    aspect-ratio: 1 / 1;
+    width: 1.75rem;
+    background-color: var(--bg-primary);
+    border: none !important;
+    outline: none !important;
 }

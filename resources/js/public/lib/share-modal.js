@@ -5,6 +5,7 @@ let isInitialized = false;
 let isAnimating = false;
 let isOpen = false;
 let activeTriggerBtn = null;
+let currentModalTl = null;
 
 let currentShareData = {
     title: '',
@@ -25,7 +26,7 @@ function unlockScroll() {
 }
 
 /**
- * Cierra el modal global de compartir con físicas ultra rápidas y restaura el scroll.
+ * Cierra el modal global de compartir con físicas suaves y restaura el scroll.
  *
  * @param {Function} [onFinished] - Callback ejecutado tras finalizar la animación
  */
@@ -33,18 +34,20 @@ export function closeShareModal(onFinished) {
     const backdrop = document.getElementById('global-share-modal');
     const card = document.getElementById('modal-card');
     const content = document.getElementById('modal-content-wrap');
+    const closeBtn = document.getElementById('btn-close-share-modal');
 
     // Desbloquear scroll inmediatamente como salvaguarda
     unlockScroll();
 
     if (!backdrop || !card) return;
+
     if (!isOpen || isAnimating) {
+        if (currentModalTl) currentModalTl.kill();
         gsap.killTweensOf([backdrop, card, content?.children]);
         gsap.set(backdrop, { autoAlpha: 0 });
         gsap.set(card, { clearProps: 'all' });
-        if (content?.children) {
-            gsap.set(content.children, { clearProps: 'all' });
-        }
+        if (content) gsap.set(content, { clearProps: 'all' });
+        if (closeBtn) gsap.set(closeBtn, { clearProps: 'all' });
         isOpen = false;
         isAnimating = false;
         if (activeTriggerBtn) {
@@ -57,13 +60,16 @@ export function closeShareModal(onFinished) {
 
     isAnimating = true;
 
-    const tl = gsap.timeline({
+    if (currentModalTl) {
+        currentModalTl.kill();
+    }
+
+    currentModalTl = gsap.timeline({
         onComplete: () => {
             gsap.set(backdrop, { autoAlpha: 0 });
             gsap.set(card, { clearProps: 'all' });
-            if (content?.children) {
-                gsap.set(content.children, { clearProps: 'all' });
-            }
+            if (content) gsap.set(content, { clearProps: 'all' });
+            if (closeBtn) gsap.set(closeBtn, { clearProps: 'all' });
             backdrop.setAttribute('aria-hidden', 'true');
             isOpen = false;
             isAnimating = false;
@@ -79,40 +85,41 @@ export function closeShareModal(onFinished) {
         },
     });
 
-    // Salida sumamente rápida y ágil (~0.16s total)
-    if (content?.children && content.children.length > 0) {
-        tl.to(content.children, {
+    // 1. Ocultar contenido y tarjeta rápidamente (~0.14s)
+    currentModalTl.to(
+        [content, closeBtn].filter(Boolean),
+        {
             opacity: 0,
             y: 4,
             duration: 0.08,
             ease: 'power2.in',
-        });
-    }
-
-    tl.to(
+        },
+        0
+    )
+    .to(
         card,
         {
             scale: 0.94,
-            y: 10,
+            y: 8,
             opacity: 0,
-            filter: 'blur(4px)',
-            duration: 0.15,
-            ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            duration: 0.14,
+            ease: 'power2.in',
         },
-        '-=0.04'
-    ).to(
+        0.02
+    )
+    .to(
         backdrop,
         {
             opacity: 0,
-            duration: 0.12,
+            duration: 0.16,
             ease: 'power2.inOut',
         },
-        '-=0.10'
+        0.04
     );
 }
 
 /**
- * Abre el modal global de compartir con animación elástica rápida (~0.28s) y bloquea el scroll.
+ * Abre el modal global de compartir con suave desenfoque continuo de cristal y bloquea el scroll.
  *
  * @param {Object} options
  * @param {string} options.title - Título del contenido
@@ -124,6 +131,7 @@ export function openShareModal({ title, url, type, triggerEl = null } = {}) {
     const backdrop = document.getElementById('global-share-modal');
     const card = document.getElementById('modal-card');
     const content = document.getElementById('modal-content-wrap');
+    const closeBtn = document.getElementById('btn-close-share-modal');
 
     if (!backdrop || !card) return;
     if (isOpen || isAnimating) return;
@@ -195,56 +203,80 @@ export function openShareModal({ title, url, type, triggerEl = null } = {}) {
         activeTriggerBtn.setAttribute('aria-expanded', 'true');
     }
 
-    // Estado inicial invisible optimizado para entrada instantánea
+    if (currentModalTl) {
+        currentModalTl.kill();
+    }
+
+    // Estado inicial optimizado para despegue cinemático
     backdrop.setAttribute('aria-hidden', 'false');
     gsap.set(backdrop, { autoAlpha: 1 });
     gsap.set(card, {
         scale: 0.94,
-        y: 18,
+        y: 16,
         opacity: 0,
-        filter: 'blur(6px)',
     });
+    gsap.set(content, { opacity: 0, y: 8 });
+    if (closeBtn) gsap.set(closeBtn, { opacity: 0, scale: 0.8 });
 
-    const tl = gsap.timeline({
+    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (isReducedMotion) {
+        gsap.set(card, { scale: 1, y: 0, opacity: 1 });
+        gsap.set(content, { opacity: 1, y: 0 });
+        if (closeBtn) gsap.set(closeBtn, { opacity: 1, scale: 1 });
+        isOpen = true;
+        isAnimating = false;
+        return;
+    }
+
+    currentModalTl = gsap.timeline({
         onComplete: () => {
             isOpen = true;
             isAnimating = false;
         },
     });
 
-    // 1. Entrada suave y veloz del backdrop
-    tl.fromTo(
+    // 1. Entrada suave y continua del desenfoque sedoso (sin cuadritos)
+    currentModalTl.fromTo(
         backdrop,
         { opacity: 0 },
-        { opacity: 1, duration: 0.16, ease: 'power2.out' }
+        { opacity: 1, duration: 0.22, ease: 'power2.out' },
+        0
     )
-    // 2. Despegue elástico ultra rápido
+    // 2. Despegue elástico elegante del contenedor central
     .to(
         card,
         {
             scale: 1,
             y: 0,
             opacity: 1,
-            filter: 'blur(0px)',
             duration: 0.28,
             ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
         },
-        '-=0.10'
+        0.04
+    )
+    // 3. Revelado del contenido interno
+    .to(
+        content,
+        {
+            opacity: 1,
+            y: 0,
+            duration: 0.22,
+            ease: 'power2.out',
+        },
+        0.12
     );
 
-    // 3. Revelado rápido y escalonado del contenido interno
-    if (content?.children && content.children.length > 0) {
-        tl.fromTo(
-            content.children,
-            { opacity: 0, y: 8 },
+    if (closeBtn) {
+        currentModalTl.to(
+            closeBtn,
             {
                 opacity: 1,
-                y: 0,
-                stagger: 0.018,
-                duration: 0.2,
-                ease: 'power2.out',
+                scale: 1,
+                duration: 0.18,
+                ease: 'back.out(1.5)',
             },
-            '-=0.18'
+            0.14
         );
     }
 }

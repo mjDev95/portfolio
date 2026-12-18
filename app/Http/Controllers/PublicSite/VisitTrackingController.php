@@ -59,9 +59,9 @@ class VisitTrackingController extends Controller
         }
 
         if (! $user) {
-            $user = User::where('has_telemetry', true)->first()
-                ?? User::where('email', 'mjgaliciab@gmail.com')->first()
-                ?? User::first();
+            $user = (app()->bound('currentTenant') ? app('currentTenant') : null)
+                ?? User::findByHost($request->getHost())
+                ?? User::getPrimaryClient();
         }
 
         // Feature Flag: Validar si el usuario propietario está activo y tiene telemetría activa

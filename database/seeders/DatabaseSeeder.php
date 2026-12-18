@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@admin.com'],
             [
                 'name' => 'Administrador',
+                'slug' => 'admin',
                 'password' => Hash::make('admin'),
                 'role_id' => $adminRole->id,
                 'has_telemetry' => true,
@@ -48,6 +49,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $admin->update([
+            'slug' => 'admin',
             'role_id' => $adminRole->id,
             'has_telemetry' => true,
         ]);

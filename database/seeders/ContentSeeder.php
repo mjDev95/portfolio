@@ -24,26 +24,29 @@ class ContentSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function () {
-            // ── 1. Resolución del Usuario Administrador ─────────────────────
-            // Localiza al administrador del sistema mediante username o email
-            $admin = User::query()
-                ->when(
-                    Schema::hasColumn('users', 'username'),
-                    fn ($q) => $q->where('username', 'admin')
-                )
-                ->where(function ($query) {
-                    $query->where('email', 'admin@example.com')
-                        ->orWhere('email', 'admin@admin.com')
-                        ->orWhere('email', 'mjgaliciab@gmail.com')
-                        ->orWhereHas('role', fn ($roleQ) => $roleQ->where('slug', 'admin'));
-                })
-                ->first();
+            // ── 1. Resolución del Autor Principal / Dueño del Portafolio ─────────────────────
+            // Prioriza al cliente primario (mjgaliciab@gmail.com) para que los casos de estudio
+            // y artículos insignia pertenezcan directamente al portafolio de Mario Galicia.
+            $author = User::where('email', 'mjgaliciab@gmail.com')->first()
+                ?? User::whereHas('role', fn ($q) => $q->where('slug', 'user'))->first()
+                ?? User::query()
+                    ->when(
+                        Schema::hasColumn('users', 'username'),
+                        fn ($q) => $q->where('username', 'admin')
+                    )
+                    ->where(function ($query) {
+                        $query->where('email', 'admin@example.com')
+                            ->orWhere('email', 'admin@admin.com')
+                            ->orWhere('email', 'mjgaliciab@gmail.com')
+                            ->orWhereHas('role', fn ($roleQ) => $roleQ->where('slug', 'admin'));
+                    })
+                    ->first();
 
-            if (! $admin) {
-                $admin = User::query()->firstOrFail();
+            if (! $author) {
+                $author = User::query()->firstOrFail();
             }
 
-            $adminId = $admin->id;
+            $adminId = $author->id;
 
             // ── 2. Resolución o Creación de Content Types (CPT) ─────────────
             $proyectosCpt = ContentType::where('slug', 'proyectos')->first()

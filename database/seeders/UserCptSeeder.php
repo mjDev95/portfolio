@@ -19,6 +19,8 @@ class UserCptSeeder extends Seeder
             ['email' => 'mjgaliciab@gmail.com'],
             [
                 'name' => 'Mario Galicia',
+                'slug' => 'mario-galicia',
+                'custom_domain' => 'portfolio.test',
                 'password' => Hash::make('admin'),
                 'role_id' => 2,
                 'has_telemetry' => true,
@@ -27,6 +29,8 @@ class UserCptSeeder extends Seeder
         );
 
         $user->update([
+            'slug' => 'mario-galicia',
+            'custom_domain' => 'portfolio.test',
             'role_id' => 2,
             'has_telemetry' => true,
         ]);

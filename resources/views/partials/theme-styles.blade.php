@@ -3,26 +3,37 @@
     $adminUser = \App\Models\User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->first() 
         ?? \App\Models\User::first();
 
-    $activeUser = auth()->user() ?? $tenant ?? $adminUser;
-
-    // 1. Resolver la paleta oficial directamente desde la base de datos (tabla color_palettes):
-    // Prioridad 1: Paleta asociada al usuario autenticado (si está navegando en su sesión)
-    // Prioridad 2: Paleta activa del administrador en color_palettes (definida en el panel de Identidad)
-    // Prioridad 3: Paleta maestra oficial en la base de datos (is_master = true)
-    // Prioridad 4: Primera paleta disponible en la base de datos
-    $activePalette = (auth()->check() ? auth()->user()->preference?->colorPalette : null)
-        ?? $adminUser?->preference?->colorPalette
-        ?? \App\Models\ColorPalette::where('is_master', true)->first()
-        ?? \App\Models\ColorPalette::first();
-
-    if ($activePalette) {
-        $primary = $activePalette->primary_color;
-        $secondary = $activePalette->secondary_color;
-        $accent = $activePalette->accent_color ?: $primary;
+    if (!empty($isCustomTenant) && !empty($tenant)) {
+        $customColors = $tenant->preference?->color_palette['colors'] ?? null;
+        if ($tenant->preference?->colorPalette) {
+            $primary = $tenant->preference->colorPalette->primary_color;
+            $secondary = $tenant->preference->colorPalette->secondary_color;
+            $accent = $tenant->preference->colorPalette->accent_color ?: $primary;
+        } elseif ($customColors && !empty($customColors['primary'])) {
+            $primary = $customColors['primary'];
+            $secondary = $customColors['secondary'] ?? '#616161';
+            $accent = $customColors['accent'] ?? $primary;
+        } else {
+            $primary = '#CB2128';
+            $secondary = '#DFB136';
+            $accent = '#F59E0B';
+        }
     } else {
-        $primary = '#CB2128';
-        $secondary = '#DFB136';
-        $accent = '#F59E0B';
+        // Lógica oficial intacta para el sitio principal (Mario Galicia)
+        $activePalette = (auth()->check() ? auth()->user()->preference?->colorPalette : null)
+            ?? $adminUser?->preference?->colorPalette
+            ?? \App\Models\ColorPalette::where('is_master', true)->first()
+            ?? \App\Models\ColorPalette::first();
+
+        if ($activePalette) {
+            $primary = $activePalette->primary_color;
+            $secondary = $activePalette->secondary_color;
+            $accent = $activePalette->accent_color ?: $primary;
+        } else {
+            $primary = '#CB2128';
+            $secondary = '#DFB136';
+            $accent = '#F59E0B';
+        }
     }
 
     $sanitizeHex = function (?string $color, string $default): string {

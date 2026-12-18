@@ -122,7 +122,7 @@
                                     data-share-url="{{ url()->current() }}" 
                                     data-magnetic 
                                     aria-label="Copiar enlace para Instagram">
-                                <span class="tile-tooltip position-absolute opacity-0 font-mono text-fluid-xs text-nowrap rounded-1 border-subtle bg-primary text-primary">Instagram</span>
+                                <span class="tile-tooltip position-absolute opacity-0 font-mono text-fluid-xs text-nowrap rounded-1 bg-primary text-primary">Instagram</span>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0">
                                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
@@ -140,7 +140,7 @@
                             aria-label="Compartir en LinkedIn"
                             target="_blank" 
                             rel="noopener noreferrer">
-                                <span class="tile-tooltip position-absolute opacity-0 font-mono text-fluid-xs text-nowrap rounded-1 border-subtle bg-primary text-primary">LinkedIn</span>
+                                <span class="tile-tooltip position-absolute opacity-0 font-mono text-fluid-xs text-nowrap rounded-1 bg-primary text-primary">LinkedIn</span>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0">
                                     <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
                                     <rect x="2" y="9" width="4" height="12"></rect>
@@ -158,7 +158,7 @@
                             aria-label="Compartir en WhatsApp"
                             target="_blank" 
                             rel="noopener noreferrer">
-                                <span class="tile-tooltip position-absolute opacity-0 font-mono text-fluid-xs text-nowrap rounded-1 border-subtle bg-primary text-primary">WhatsApp</span>
+                                <span class="tile-tooltip position-absolute opacity-0 font-mono text-fluid-xs text-nowrap rounded-1 bg-primary text-primary">WhatsApp</span>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0">
                                     <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
                                 </svg>
@@ -170,7 +170,7 @@
         </div>
 
         @if ($videoFacadeUrl)
-            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden aspect-21-9 bg-surface border-subtle"
+            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden aspect-21-9 bg-surface"
                  data-video-facade="{{ $videoFacadeUrl }}"
                  data-flip-id="project-{{ $content->slug }}"
                  data-flip-element="image"
@@ -184,7 +184,7 @@
                 @endif
             </div>
         @elseif ($heroImage)
-            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden aspect-21-9 bg-surface border-subtle"
+            <div class="media-wrap hero-media-wrapper w-100 position-relative overflow-hidden aspect-21-9 bg-surface"
                  data-flip-id="project-{{ $content->slug }}"
                  data-flip-element="image"
                  data-project-hero-effect>
@@ -194,7 +194,7 @@
                      class="img-fluid object-fit-cover w-100 h-100 d-block hero-parallax-media">
             </div>
         @else
-            <div class="media-wrap hero-media-wrapper project-placeholder-media w-100 position-relative overflow-hidden aspect-21-9 d-flex flex-column align-items-center justify-content-center p-4 bg-surface border-subtle"
+            <div class="media-wrap hero-media-wrapper project-placeholder-media w-100 position-relative overflow-hidden aspect-21-9 d-flex flex-column align-items-center justify-content-center p-4 bg-surface"
                  data-flip-id="project-{{ $content->slug }}"
                  data-flip-element="image">
                 <span class="font-mono text-fluid-xs text-muted text-uppercase tracking-wider text-center">
@@ -256,7 +256,7 @@
                                 @foreach ($content->gallery as $media)
                                     <div class="col-12 col-md-6">
                                         <figure class="m-0">
-                                            <div class="overflow-hidden border-subtle bg-surface-subtle rounded-3" style="aspect-ratio: 16/10;">
+                                            <div class="overflow-hidden bg-surface-subtle rounded-3" style="aspect-ratio: 16/10;">
                                                 <img src="{{ $media->url }}"
                                                     alt="{{ $media->alt ?: ($media->caption ?: ($media->title ?: $content->title)) }}"
                                                     title="{{ $media->title ?: ($media->caption ?: $content->title) }}"
@@ -291,7 +291,7 @@
                        data-flip-card
                        data-flip-id="project-{{ $nextProject->slug }}"
                        data-magnetic data-magnetic-strength="0.02">
-                        <div class="media-wrap w-100 overflow-hidden aspect-16-10 bg-surface-subtle border-subtle"
+                        <div class="media-wrap w-100 overflow-hidden aspect-16-10 bg-surface-subtle"
                              data-flip-id="project-{{ $nextProject->slug }}"
                              data-flip-element="image">
                             @if ($nextThumb)

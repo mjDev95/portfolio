@@ -28,6 +28,7 @@ import {
     Sparkles,
     FolderGit2,
     Layers,
+    Globe,
     MessageSquare,
     PauseCircle,
     PlayCircle,
@@ -131,6 +132,17 @@ export default function Show({ client }) {
                                             <Mail className="h-3.5 w-3.5 text-brand-primary" />
                                             {client.email}
                                         </span>
+                                        {client.custom_domain && (
+                                            <span className="flex items-center gap-1.5 font-medium text-indigo-600 dark:text-indigo-400">
+                                                <Globe className="h-3.5 w-3.5" />
+                                                {client.custom_domain}
+                                            </span>
+                                        )}
+                                        {client.slug && (
+                                            <span className="flex items-center gap-1.5 text-slate-400">
+                                                slug: {client.slug}
+                                            </span>
+                                        )}
                                         <span className="flex items-center gap-1.5">
                                             <Calendar className="h-3.5 w-3.5" />
                                             Registrado el {client.created_at}

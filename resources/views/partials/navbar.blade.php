@@ -1,13 +1,13 @@
 @php
     $navItems = [
         [
-            'label' => 'Home',
+            'label' => 'Inicio',
             'url' => route('home'),
             'section' => 'home',
             'active' => request()->routeIs('home'),
         ],
         [
-            'label' => 'About',
+            'label' => 'Sobre mí',
             'url' => route('about'),
             'section' => 'about',
             'active' => request()->routeIs('about'),
@@ -28,7 +28,7 @@
     }
 
     $navItems[] = [
-        'label' => 'Contact',
+        'label' => 'Contacto',
         'url' => route('contact'),
         'section' => 'contact',
         'active' => request()->routeIs('contact'),
@@ -114,7 +114,7 @@
             <nav class="drawer-nav d-flex flex-column align-items-start gap-2xs py-md" aria-label="Menú lateral">
                 @foreach ($navItems as $item)
                     <a href="{{ $item['url'] }}"
-                       class="drawer-nav-link font-heading text-primary text-decoration-none text-lowercase d-inline-block {{ $item['active'] ? 'active' : '' }}"
+                       class="drawer-nav-link font-heading text-primary text-decoration-none d-inline-block {{ $item['active'] ? 'active' : '' }}"
                        data-section="{{ $item['section'] }}"
                        data-drawer-link>
                         {{ $item['label'] }}
@@ -125,8 +125,10 @@
             <div class="drawer-footer d-flex align-items-end justify-content-between border-0 pt-sm" data-drawer-reveal>
                 <div class="drawer-contact-block d-flex flex-column align-items-start gap-2xs">
                     <span class="drawer-contact-eyebrow font-mono text-uppercase text-accent mb-2xs">GET IN TOUCH</span>
-                    <a href="mailto:mjgaliciab@gmail.com" class="drawer-contact-item font-sans text-fluid-lg fw-normal text-primary text-decoration-none">mjgaliciab@gmail.com</a>
-                    <a href="https://wa.me/525628425556" target="_blank" rel="noopener noreferrer" class="drawer-contact-item font-sans text-fluid-lg fw-normal text-primary text-decoration-none">+52 56 2842 5556</a>
+                    <a href="mailto:{{ $primaryAuthor->email ?? 'mjgaliciab@gmail.com' }}" class="drawer-contact-item font-sans text-fluid-lg fw-normal text-primary text-decoration-none">{{ $primaryAuthor->email ?? 'mjgaliciab@gmail.com' }}</a>
+                    @if (empty($isCustomTenant))
+                        <a href="https://wa.me/525628425556" target="_blank" rel="noopener noreferrer" class="drawer-contact-item font-sans text-fluid-lg fw-normal text-primary text-decoration-none">+52 56 2842 5556</a>
+                    @endif
                 </div>
             </div>
         </div>

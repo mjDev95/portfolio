@@ -24,8 +24,6 @@ class StoreContactMessageRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
-            // Note: add ",dns" (email:rfc,dns) for stricter MX-record checks in
-            // production — omitted here so the form keeps working offline/local.
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'budget_range' => ['nullable', 'string', 'max:60'],
             'message' => ['required', 'string', 'max:5000'],
@@ -58,7 +56,13 @@ class StoreContactMessageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'company.string' => 'Invalid submission.',
+            'name.required' => 'El nombre es obligatorio.',
+            'name.max' => 'El nombre no puede exceder 120 caracteres.',
+            'email.required' => 'El correo electrónico es obligatorio.',
+            'email.email' => 'Por favor introduce un correo electrónico válido.',
+            'message.required' => 'El mensaje es obligatorio.',
+            'message.max' => 'El mensaje no puede exceder 5000 caracteres.',
+            'company.string' => 'Envío no válido.',
         ];
     }
 }

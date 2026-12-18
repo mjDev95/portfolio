@@ -16,15 +16,28 @@ class NavigationComposer
     public function compose(View $view): void
     {
         $existing = $view->getData()['navContentTypes'] ?? null;
+        $tenant = app()->bound('currentTenant') ? app('currentTenant') : User::getPrimaryClient();
+        $isCustomTenant = app()->bound('isCustomTenant') ? (bool) app('isCustomTenant') : false;
 
-        $rawTypes = $existing ?? PortfolioCacheService::rememberPublicContentTypes(function () {
+        $cacheKey = $isCustomTenant ? ($tenant?->id ?? 'default') : 'platform_default';
+
+        $rawTypes = $existing ?? PortfolioCacheService::rememberTenantPublicContentTypes($cacheKey, function () use ($tenant, $isCustomTenant) {
             if (! Schema::hasTable('content_types')) {
                 return [];
             }
 
-            return ContentType::query()
-                ->where('is_public', true)
-                ->orderBy('order')
+            $query = ContentType::query()->where('is_public', true);
+
+            // En un dominio de cliente personalizado, filtrar estrictamente los CPTs de ese cliente
+            if ($isCustomTenant && $tenant) {
+                $tenantUserIds = $tenant->getTenantUserIds();
+                $query->where(function ($q) use ($tenantUserIds) {
+                    $q->whereIn('user_id', $tenantUserIds)
+                        ->orWhereHas('users', fn ($u) => $u->whereIn('users.id', $tenantUserIds));
+                });
+            }
+
+            return $query->orderBy('order')
                 ->get()
                 ->map(fn (ContentType $type) => [
                     'name' => $type->name,
@@ -86,6 +99,7 @@ class NavigationComposer
         })->filter(fn ($item) => ! empty($item?->public_route_slug))->values();
 
         $view->with('navContentTypes', $navContentTypes);
-        $view->with('primaryAuthor', User::getPrimaryClient());
+        $view->with('primaryAuthor', $tenant);
+        $view->with('tenant', $tenant);
     }
 }

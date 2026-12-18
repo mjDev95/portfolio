@@ -19,6 +19,7 @@ import {
     Plus,
     CheckCircle2,
     AlertCircle,
+    Download,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import LiquidDropzone from '@/Components/LiquidDropzone';
@@ -710,15 +711,26 @@ export default function MediaLibraryModal({
                                                 title={selectedItem.title || selectedItem.file_name}
                                                 className="h-full w-full object-contain"
                                             />
-                                            <a
-                                                href={selectedItem.url}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="absolute top-2 right-2 rounded-lg bg-black/60 p-1.5 text-white opacity-0 group-hover:opacity-100 transition hover:bg-black/80"
-                                                title="Ver en tamaño completo"
-                                            >
-                                                <ExternalLink className="h-3.5 w-3.5" />
-                                            </a>
+                                            <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition">
+                                                <a
+                                                    href={route('admin.media.download', selectedItem.id)}
+                                                    download
+                                                    className="inline-flex items-center gap-1 rounded-lg bg-black/60 px-2 py-1 text-[11px] text-white hover:bg-black/80 backdrop-blur transition"
+                                                    title="Descargar imagen en WebP"
+                                                >
+                                                    <Download className="h-3 w-3 text-brand-primary" />
+                                                    <span>WebP</span>
+                                                </a>
+                                                <a
+                                                    href={selectedItem.url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="rounded-lg bg-black/60 p-1.5 text-white hover:bg-black/80 backdrop-blur transition"
+                                                    title="Ver en tamaño completo"
+                                                >
+                                                    <ExternalLink className="h-3.5 w-3.5" />
+                                                </a>
+                                            </div>
                                         </div>
 
                                         {/* Metadatos técnicos */}
@@ -813,6 +825,16 @@ export default function MediaLibraryModal({
 
                                         {/* Acciones del medio */}
                                         <div className="space-y-2 pt-2">
+                                            <a
+                                                href={route('admin.media.download', selectedItem.id)}
+                                                download
+                                                className="w-full flex items-center justify-center gap-1.5 rounded-full border border-brand-primary/20 bg-brand-primary/10 text-brand-primary dark:bg-brand-primary/20 py-2 text-xs font-semibold transition hover:bg-brand-primary/20 dark:hover:bg-brand-primary/30"
+                                                title="Descargar imagen en WebP"
+                                            >
+                                                <Download className="h-3.5 w-3.5" />
+                                                <span>Descargar en WebP</span>
+                                            </a>
+
                                             <button
                                                 type="button"
                                                 onClick={handleCopyUrl}

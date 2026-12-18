@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Mario Joaquín Galicia — WordPress Architect & Front-End Engineer')
-@section('meta_description', 'Portafolio de Mario Joaquín Galicia: WordPress Architect & Front-End Engineer. Custom Themes en PHP nativo, sistemas de diseño en Figma y optimización Core Web Vitals.')
+@section('title', !empty($isCustomTenant) ? ($primaryAuthor->name . ' — ' . ($primaryAuthor->headline ?? config('app.name'))) : 'Mario Joaquín Galicia — WordPress Architect & Front-End Engineer')
+@section('meta_description', !empty($isCustomTenant) ? ('Portafolio de ' . $primaryAuthor->name . ': ' . ($primaryAuthor->headline ?? 'Proyectos y trayectoria profesional.')) : 'Portafolio de Mario Joaquín Galicia: WordPress Architect & Front-End Engineer. Custom Themes en PHP nativo, sistemas de diseño en Figma y optimización Core Web Vitals.')
 @section('namespace', 'home')
 
 @section('content')

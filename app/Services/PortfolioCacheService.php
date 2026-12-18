@@ -106,6 +106,17 @@ class PortfolioCacheService
     }
 
     /**
+     * Remember all publicly visible content types ordered by `order` for a specific tenant.
+     */
+    public static function rememberTenantPublicContentTypes(string|int|null $tenantId, Closure $callback)
+    {
+        $key = self::PREFIX_PUBLIC_CPTS.':tenant:'.($tenantId ?? 'default');
+        self::trackKey($key);
+
+        return Cache::remember($key, self::TTL_DAY, $callback);
+    }
+
+    /**
      * Remember all publicly visible content types ordered by `order`.
      *
      * @return Collection<int, ContentType>
@@ -143,9 +154,9 @@ class PortfolioCacheService
     /**
      * Remember individual public content ID.
      */
-    public static function rememberPublicContentId(string $cptSlug, string $slug, Closure $callback): ?int
+    public static function rememberPublicContentId(string $cptSlug, string $slug, Closure $callback, ?int $tenantId = null): ?int
     {
-        $key = self::PREFIX_CONTENT_ID."{$cptSlug}:{$slug}";
+        $key = self::PREFIX_CONTENT_ID.($tenantId ? "{$tenantId}:" : '')."{$cptSlug}:{$slug}";
         self::trackKey($key);
 
         return Cache::remember($key, self::TTL_HOUR, $callback);

@@ -66,7 +66,7 @@
         {{-- Barra lateral con campos personalizados dinámicos si existen --}}
         @if (!empty($content->custom_values) && count($content->custom_values) > 0)
             <div class="col-12 col-lg-4 mt-xl mt-lg-0" data-reveal>
-                <div class="p-4 rounded-4 bg-surface-subtle border-subtle">
+                <div class="p-4 rounded-4 bg-surface-subtle">
                     <h3 class="h6 text-muted text-uppercase tracking-wider mb-3">Detalles</h3>
                     <dl class="mb-0">
                         @foreach ($content->custom_values as $key => $val)

@@ -15,6 +15,7 @@ import {
     Activity,
     AlertCircle,
     CheckCircle2,
+    Globe,
 } from 'lucide-react';
 
 export default function Form({ user = null, roles = [] }) {
@@ -23,6 +24,8 @@ export default function Form({ user = null, roles = [] }) {
     const { data, setData, post, put, processing, errors } = useForm({
         name: user?.name || '',
         email: user?.email || '',
+        slug: user?.slug || '',
+        custom_domain: user?.custom_domain || '',
         password: '',
         role_id: user?.role_id || (roles.find((r) => r.slug === 'user')?.id ?? 2),
         has_telemetry: Boolean(user ? user.has_telemetry : false),
@@ -159,6 +162,58 @@ export default function Form({ user = null, roles = [] }) {
                                         </p>
                                     )}
                                     <InputError message={errors.password} className="mt-2" />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Card: Dominio e Identidad del Portafolio (Multi-Tenancy) */}
+                        <div className="rounded-[28px] border border-slate-100/90 bg-white p-6 shadow-sm dark:border-slate-800/80 dark:bg-[#161b24] sm:p-8">
+                            <div className="border-b border-slate-100 pb-4 dark:border-slate-800">
+                                <h2 className="font-heading text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                    <Globe className="h-5 w-5 text-indigo-500" />
+                                    <span>Dominio e Identidad del Portafolio</span>
+                                </h2>
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
+                                    Configuración de dominio propio y host para el portafolio público independiente de este cliente.
+                                </p>
+                            </div>
+
+                            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                                {/* Slug */}
+                                <div>
+                                    <InputLabel htmlFor="slug" value="Slug Identificador" />
+                                    <TextInput
+                                        id="slug"
+                                        type="text"
+                                        className="mt-1 block w-full"
+                                        value={data.slug}
+                                        onChange={(e) => setData('slug', e.target.value)}
+                                        placeholder="ej. mario-galicia o estudio-creativo"
+                                    />
+                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                        Identificador alfanumérico único para subdominios o rutas de previsualización.
+                                    </p>
+                                    <InputError message={errors.slug} className="mt-2" />
+                                </div>
+
+                                {/* Custom Domain */}
+                                <div>
+                                    <InputLabel htmlFor="custom_domain" value="Dominio Personalizado (DNS / Host Propio)" />
+                                    <div className="relative mt-1">
+                                        <TextInput
+                                            id="custom_domain"
+                                            type="text"
+                                            className="block w-full pl-10"
+                                            value={data.custom_domain}
+                                            onChange={(e) => setData('custom_domain', e.target.value)}
+                                            placeholder="ej. mariogalicia.com o cliente.test"
+                                        />
+                                        <Globe className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                                    </div>
+                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                        Dominio completo sin http/https. Cualquier petición a este host resolverá su portafolio aislado.
+                                    </p>
+                                    <InputError message={errors.custom_domain} className="mt-2" />
                                 </div>
                             </div>
                         </div>
